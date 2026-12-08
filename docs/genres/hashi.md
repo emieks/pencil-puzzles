@@ -146,8 +146,11 @@ bridges. Every cell a slot passes through shows the same bridges. Where
 bridges cross, which breaks R2, the cell shows both, horizontal first (`-|`,
 `=H`), and every cell is written as a space-separated token.
 
-A bridge that is not drawn is undecided. When the player says they have
-finished, undrawn bridges count as none, which can break R1 and R3.
+A bridge that is not drawn is undecided. A partial answer breaks R3 when
+the islands can't all be joined without drawing a bridge to an island that
+already has its number or across a drawn bridge, such as a group of islands
+that all have their bridges. When the player says they have finished,
+undrawn bridges count as none, which can break R1 and R3.
 Violations carry `number` and `bridges` (the bridges drawn) at the island
 for R1, nothing at the cell where bridges cross for R2, and `groups` (how
 many groups the islands would form) on the whole board for R3.

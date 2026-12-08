@@ -291,7 +291,8 @@ pub fn count_solutions(p: &Puzzle, budget: &Budget) -> Result<usize, BudgetExcee
 
 /// Every broken rule instance of an answer (P8). For an unfinished answer,
 /// bridges not drawn are undecided, and a rule is reported only if no way of
-/// drawing them could keep it.
+/// drawing them could keep it. For R3, a bridge can't be drawn to an island
+/// that already has its number or across a drawn bridge.
 pub fn check(
     p: &Puzzle,
     a: &Answer,
@@ -307,10 +308,15 @@ pub fn check(
     let counts = a.counts(&layout)?;
     let known = |s: usize| counts[s] > 0 || a.is_finished();
     let cols = layout.cols;
+    let drawn_at: Vec<u8> = layout
+        .at
+        .iter()
+        .map(|slots| slots.iter().map(|&s| counts[s]).sum())
+        .collect();
     let mut violations = Vec::new();
     for (k, slots) in layout.at.iter().enumerate() {
         let n = layout.numbers[k];
-        let drawn: u8 = slots.iter().map(|&s| counts[s]).sum();
+        let drawn = drawn_at[k];
         let room: u8 = slots
             .iter()
             .filter(|&&s| !known(s))
@@ -332,7 +338,17 @@ pub fn check(
             violations.push(Violation::new(2, cell(i, cols), Vec::new()));
         }
     }
-    let groups = layout.groups(|s| counts[s] > 0 || !known(s));
+    // An undrawn slot can still join its islands only if both have bridges
+    // left to place and no drawn bridge crosses it.
+    let open = |s: usize| {
+        !known(s)
+            && layout.slots[s]
+                .ends
+                .iter()
+                .all(|&k| drawn_at[k] < layout.numbers[k])
+            && layout.crosses[s].iter().all(|&c| counts[c] == 0)
+    };
+    let groups = layout.groups(|s| counts[s] > 0 || open(s));
     if groups > 1 {
         violations.push(Violation::new(
             3,

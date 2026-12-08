@@ -312,7 +312,7 @@ function player(game){
   /** Marks the cells, clues and links in the rules Check found broken, leaving out cells without a mark. */
   function markBroken(values){
     if(!broken)return;
-    const unmarked=e=>{const i=Number((e.dataset.index?e:e.querySelector('[data-index]'))?.dataset.index);return i>=0&&i<cellCount()&&editable(i)&&values[i]===blank();};
+    const unmarked=e=>{const i=Number((e.dataset.index?e:e.querySelector('[data-index]'))?.dataset.index);return i>=0&&i<cellCount()&&values[i]===blank();};
     for(const v of broken){
       const p=v.place;let selector=p==='board'?'td':'';
       if(p&&typeof p==='object'){if('row'in p)selector=`[data-row="${p.row}"],[data-cell-row="${p.row}"]`;else if('col'in p)selector=`[data-col="${p.col}"],[data-cell-col="${p.col}"]`;else if('region'in p)selector=`[data-region="${p.region}"]`;else if('cell'in p)selector=`[data-index="${p.cell.row*current.view.cols+p.cell.col}"]`;else if('link'in p)selector=`[data-link-place="${linkKey(p.link)}"]`;}

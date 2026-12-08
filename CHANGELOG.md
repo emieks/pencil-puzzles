@@ -12,6 +12,8 @@ ratings **(new ratings)**.
 - Web app: Check no longer marks unmarked cells, and its marks stay while
   editing.
 - Web app: visual glitches on boards.
+- Hashi: checking a partial answer reports R3 when a group of islands is
+  closed off, such as when every island in it has its bridges.
 
 ## [0.5.0] - 2026-11-13
 
