@@ -64,7 +64,8 @@ fn solver_and_checker_match_brute_force() {
 }
 
 /// T6: a partial answer is never reported for a rule that some way of
-/// drawing its undecided bridges would keep.
+/// drawing its undecided bridges would keep. R3 counts only the ways that
+/// also keep R1 and R2.
 #[test]
 fn partial_checks_never_flag_a_rule_some_completion_keeps() {
     let mut rng = SplitMix64::new(92);
@@ -97,9 +98,10 @@ fn partial_checks_never_flag_a_rule_some_completion_keeps() {
         for v in violations {
             let rule = v.rule as usize - 1;
             assert!(
-                completions
-                    .iter()
-                    .all(|c| !support::rules(&p, &slots, c)[rule]),
+                completions.iter().all(|c| {
+                    let kept = support::rules(&p, &slots, c);
+                    !kept[rule] || (rule == 2 && !(kept[0] && kept[1]))
+                }),
                 "R{} flagged although a completion keeps it: {} {a}",
                 v.rule,
                 p.id()
@@ -142,6 +144,41 @@ fn budgets_shape_errors_and_finished_answers() {
     let v = check(&cross, &a, &Budget::unlimited()).unwrap();
     assert_eq!(v[0].rule, 2);
     assert_eq!(v[0].place, Place::Cell { row: 1, col: 1 });
+}
+
+/// Islands that all have their bridges but form two groups break R3 before
+/// the answer is finished.
+#[test]
+fn partial_checks_report_closed_off_groups() {
+    let p = Puzzle::from_id("hashi:7x7:a2b5a3g3a2a6a6g2a1a5a4g1a2a5a3").unwrap();
+    let closed = Hashi::parse_answer(
+        &p,
+        ". 2 = = 5 - 3\n\
+         . . . . H . H\n\
+         3 - 2 . 6 = 6\n\
+         H . | . H . H\n\
+         2 . 1 . 5 - 4\n\
+         . . . . H . |\n\
+         1 - 2 - 5 = 3",
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    let violations = check(&p, &closed, &Budget::unlimited()).unwrap();
+    assert_eq!(violations.len(), 1);
+    assert_eq!(violations[0].rule, 3);
+    assert_eq!(violations[0].place, Place::Board);
+    assert!(
+        check(&p, &Hashi::empty_answer(&p), &Budget::unlimited())
+            .unwrap()
+            .is_empty()
+    );
+    let Solutions::Unique(solution) = solve(&p, &Budget::unlimited()).unwrap() else {
+        panic!("not unique");
+    };
+    assert!(
+        check(&p, &solution, &Budget::unlimited())
+            .unwrap()
+            .is_empty()
+    );
 }
 
 #[test]

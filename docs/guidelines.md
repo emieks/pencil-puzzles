@@ -52,7 +52,9 @@ required. To add a genre, see [Adding a genre](#adding-a-genre).
   checked as complete after unmarked variables take their default (P4). For a
   partial answer, the checker does not report an instance that some completion
   would satisfy, and reports at least what the rater's "broken" check
-  recognizes ([L23](#checking-a-genres-rater)).
+  recognizes ([L23](#checking-a-genres-rater)). A genre may judge a rule only
+  over completions that keep some of its other rules, if its page says so,
+  such as Hashi's R3 over completions that keep R1 and R2.
 - **P9. Steps and hints.** The rater lists its steps and, given a partial
   answer that agrees with the solution, returns the next skill step after
   bookkeeping ([L19](difficulty.md#rating-results)). Hints come from the
