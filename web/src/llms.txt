@@ -1,6 +1,6 @@
 # pencil-puzzles
 
-> A Python package that generates, solves and rates pencil puzzles: aquarium, binairo, chocona, fillomino, hashi, hitori, kakurasu, kakuro, nurikabe and sudoku. Every generated puzzle has exactly one solution, proven by a brute-force solver. A puzzle's difficulty (easy, medium, hard or expert) is the level of the hardest technique a person needs to solve it.
+> A Python package that generates, solves and rates pencil puzzles: aquarium, binairo, chocona, fillomino, hashi, hitori, kakurasu, kakuro, nurikabe, skyscrapers and sudoku. Every generated puzzle has exactly one solution, proven by a brute-force solver. A puzzle's difficulty (easy, medium, hard or expert) is the level of the hardest technique a person needs to solve it.
 
 Install with `pip install pencil-puzzles` (Python 3.10 or newer, on Windows, macOS and Linux). The import name is `pencil_puzzles`, usually imported as `pp`. The engine is written in Rust and is also available as a Rust crate (`pencil-puzzles`), a command-line tool (`pencil-puzzles-cli`) and a web app.
 
@@ -51,6 +51,7 @@ Each genre page has the rules, techniques by level, parameters and formats.
 - [Kakurasu](https://pencil-puzzles.org/docs/genres/kakurasu/): shade cells so each row and column clue is the sum of its shaded cells' positions. Standard size 7×7.
 - [Kakuro](https://pencil-puzzles.org/docs/genres/kakuro/): fill the white cells with digits 1–9 so each run adds up to its clue without repeating a digit. Standard size 10×10.
 - [Nurikabe](https://pencil-puzzles.org/docs/genres/nurikabe/): shade a connected sea, leaving islands the size of their numbers and no shaded 2×2 block. Standard size 10×10.
+- [Skyscrapers](https://pencil-puzzles.org/docs/genres/skyscrapers/): fill the grid with building heights, each once per row and column, so each clue counts the buildings seen from it. Also called Towers. Standard size 6×6.
 - [Sudoku](https://pencil-puzzles.org/docs/genres/sudoku/): fill rows, columns and boxes with each digit exactly once. Standard size 9×9, also 4×4.
 
 ## Web app

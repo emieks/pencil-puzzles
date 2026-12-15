@@ -13,11 +13,12 @@ on every machine.
 | sudoku | pencil-puzzles after 0.3.1 | 2026-11-09 |
 | aquarium | pencil-puzzles after 0.4.0 | 2026-11-11 |
 | binairo, chocona | pencil-puzzles after 0.4.0 | 2026-11-12 |
+| skyscrapers | pencil-puzzles after 0.5.0 | 2026-12-15 |
 
 All runs used the same setup:
 
 - Machine: Intel Core i7-8700K, Windows 11 Pro, otherwise idle
-- Rust: rustc 1.99.1, release profile
+- Rust: rustc 1.99.1, release profile (skyscrapers: rustc 1.100.0)
 - WebAssembly: Node.js 24.17.0
 
 ## Native

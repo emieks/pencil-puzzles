@@ -7,6 +7,11 @@ ratings **(new ratings)**.
 
 ## [Unreleased]
 
+### Added
+
+- Skyscrapers (also called towers).
+- Rust: `Place::Clue`, `Side` and `View::top_left_clues`.
+
 ### Fixed
 
 - Web app: Check no longer marks unmarked cells, and its marks stay while

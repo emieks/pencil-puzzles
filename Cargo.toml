@@ -28,6 +28,7 @@ pencil-puzzles-hitori = { path = "crates/genres/hitori", version = "0.5.0" }
 pencil-puzzles-kakurasu = { path = "crates/genres/kakurasu", version = "0.5.0" }
 pencil-puzzles-kakuro = { path = "crates/genres/kakuro", version = "0.5.0" }
 pencil-puzzles-nurikabe = { path = "crates/genres/nurikabe", version = "0.5.0" }
+pencil-puzzles-skyscrapers = { path = "crates/genres/skyscrapers", version = "0.5.0" }
 pencil-puzzles-sudoku = { path = "crates/genres/sudoku", version = "0.5.0" }
 
 # Some tests check every grid of a size against brute force, which is slow

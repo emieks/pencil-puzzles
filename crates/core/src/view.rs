@@ -161,6 +161,11 @@ pub struct View {
     pub bottom: Vec<String>,
     /// Row labels to the left.
     pub left: Vec<String>,
+    /// Whether the labels above and to the left are clues, drawn like those
+    /// to the right and below. Violations and editor fields name each one
+    /// with [`crate::Place::Clue`].
+    #[cfg_attr(feature = "serde", serde(skip_serializing_if = "std::ops::Not::not"))]
+    pub top_left_clues: bool,
     /// Available marks in cycling order, unmarked first.
     pub marks: Vec<MarkOption>,
     /// Links between cells, in the genre's order.

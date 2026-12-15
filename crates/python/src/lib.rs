@@ -2,7 +2,8 @@
 //! `python/pencil_puzzles/__init__.py`.
 #![forbid(unsafe_code)]
 use pencil_puzzles::{
-    aquarium, binairo, chocona, fillomino, hashi, hitori, kakurasu, kakuro, nurikabe, sudoku,
+    aquarium, binairo, chocona, fillomino, hashi, hitori, kakurasu, kakuro, nurikabe, skyscrapers,
+    sudoku,
 };
 use pencil_puzzles_core::{Budget, Difficulty, Genre, RateError, Record, Solutions};
 use pyo3::prelude::*;
@@ -119,6 +120,11 @@ fn error(error: &(dyn Error + 'static)) -> Failure {
         nurikabe::GenerateError::AttemptsExhausted,
         nurikabe::GenerateError::BudgetExceeded
     );
+    generation!(
+        skyscrapers::GenerateError,
+        skyscrapers::GenerateError::AttemptsExhausted,
+        skyscrapers::GenerateError::BudgetExceeded
+    );
     Failure::new("parse", error)
 }
 
@@ -230,6 +236,7 @@ enum PuzzleData {
     Aquarium(aquarium::Puzzle),
     Binairo(binairo::Puzzle),
     Chocona(chocona::Puzzle),
+    Skyscrapers(skyscrapers::Puzzle),
 }
 #[pyclass(frozen, module = "pencil_puzzles._native")]
 #[derive(Clone)]
@@ -248,6 +255,7 @@ macro_rules! dispatch {
         PuzzleData::Aquarium(p) => $fun::<aquarium::Aquarium>(p $(, $arg)*),
         PuzzleData::Binairo(p) => $fun::<binairo::Binairo>(p $(, $arg)*),
         PuzzleData::Chocona(p) => $fun::<chocona::Chocona>(p $(, $arg)*),
+        PuzzleData::Skyscrapers(p) => $fun::<skyscrapers::Skyscrapers>(p $(, $arg)*),
     } };
 }
 fn puzzle_value<G: Genre>(p: &G::Puzzle) -> Value
@@ -392,6 +400,9 @@ fn from_id(id: &str) -> PyResult<NativePuzzle> {
         "chocona" => {
             PuzzleData::Chocona(chocona::Puzzle::from_id(&canonical).map_err(|e| error(&e).py())?)
         }
+        "skyscrapers" => PuzzleData::Skyscrapers(
+            skyscrapers::Puzzle::from_id(&canonical).map_err(|e| error(&e).py())?,
+        ),
         _ => unreachable!(),
     };
     Ok(NativePuzzle { data })
@@ -428,6 +439,9 @@ fn from_json(genre: &str, puzzle: &str) -> PyResult<NativePuzzle> {
             serde_json::from_str(puzzle).map_err(|e| Failure::new("parse", e).py())?,
         ),
         "chocona" => PuzzleData::Chocona(
+            serde_json::from_str(puzzle).map_err(|e| Failure::new("parse", e).py())?,
+        ),
+        "skyscrapers" => PuzzleData::Skyscrapers(
             serde_json::from_str(puzzle).map_err(|e| Failure::new("parse", e).py())?,
         ),
         _ => return Err(Failure::new("unsupported", "unknown genre").py()),
@@ -511,6 +525,7 @@ fn generate(
             "aquarium" => go!(aquarium::Aquarium, PuzzleData::Aquarium),
             "binairo" => go!(binairo::Binairo, PuzzleData::Binairo),
             "chocona" => go!(chocona::Chocona, PuzzleData::Chocona),
+            "skyscrapers" => go!(skyscrapers::Skyscrapers, PuzzleData::Skyscrapers),
             _ => unreachable!(),
         }
     })?;

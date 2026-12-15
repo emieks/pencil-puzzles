@@ -114,6 +114,7 @@ Save a puzzle with `puzzle.to_text()` or share it as `puzzle.id`. The
 | [Kakurasu](https://pencil-puzzles.org/docs/genres/kakurasu/) | Shade cells so each row and column clue is the sum of its shaded cells' positions. | 7×7 | 32×32 |
 | [Kakuro](https://pencil-puzzles.org/docs/genres/kakuro/) | Fill the white cells with digits 1–9 so each run adds up to its clue without repeating a digit. | 10×10 | 16×16 |
 | [Nurikabe](https://pencil-puzzles.org/docs/genres/nurikabe/) | Shade a connected sea, leaving islands the size of their numbers and no shaded 2×2 block. | 10×10 | 10×10 |
+| [Skyscrapers](https://pencil-puzzles.org/docs/genres/skyscrapers/) | Fill the grid with building heights, each once per row and column, so each clue counts the buildings seen from it. | 6×6 | 9×9 |
 | [Sudoku](https://pencil-puzzles.org/docs/genres/sudoku/) | Fill rows, columns and boxes with each digit exactly once. | 9×9 | 9×9 (also&nbsp;4×4) |
 
 Each genre's page has its rules, techniques and formats.

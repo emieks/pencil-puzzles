@@ -12,7 +12,8 @@ class PackageTests(unittest.TestCase):
     def test_all_genres_generate_solve_rate_check_and_round_trip(self):
         for genre, shape in (("sudoku", (4, 4)), ("nurikabe", (3, 3)), ("kakurasu", (3, 4)),
                              ("fillomino", (3, 4)), ("hashi", (5, 5)), ("hitori", (4, 5)), ("kakuro", (5, 6)),
-                             ("aquarium", (4, 5)), ("binairo", (4, 6)), ("chocona", (4, 5))):
+                             ("aquarium", (4, 5)), ("binairo", (4, 6)), ("chocona", (4, 5)),
+                             ("skyscrapers", (4, 4))):
             with self.subTest(genre=genre):
                 g = pp.generate(genre, shape, difficulty="easy", seed=42)
                 self.assertEqual(g.rating.level, pp.Difficulty.EASY)
@@ -30,7 +31,7 @@ class PackageTests(unittest.TestCase):
         for genre, shape in (("sudoku", (9, 9)), ("nurikabe", (10, 10)), ("kakurasu", (7, 7)),
                              ("fillomino", (10, 10)), ("hashi", (10, 10)), ("hitori", (8, 8)),
                              ("kakuro", (10, 10)), ("aquarium", (8, 8)), ("binairo", (10, 10)),
-                             ("chocona", (10, 10))):
+                             ("chocona", (10, 10)), ("skyscrapers", (6, 6))):
             with self.subTest(genre=genre):
                 self.assertEqual(pp.generate(genre, difficulty="easy").puzzle.shape, shape)
         first = pp.generate("sudoku", (4, 4))
@@ -42,7 +43,8 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(str(puzzle), "1 . | . 4\n. 4 | . .\n----+----\n. . | 4 .\n4 . | . 1")
         for genre, shape in (("nurikabe", (3, 3)), ("kakurasu", (3, 4)), ("fillomino", (3, 4)),
                              ("hashi", (5, 5)), ("hitori", (4, 5)), ("kakuro", (5, 6)),
-                             ("aquarium", (4, 5)), ("binairo", (4, 6)), ("chocona", (4, 5))):
+                             ("aquarium", (4, 5)), ("binairo", (4, 6)), ("chocona", (4, 5)),
+                             ("skyscrapers", (4, 4))):
             with self.subTest(genre=genre):
                 text = str(pp.generate(genre, shape, difficulty="easy", seed=42).puzzle)
                 self.assertTrue(text.strip())
@@ -144,6 +146,23 @@ class PackageTests(unittest.TestCase):
         bent = pp.Solution("chocona", ((S, S, U), (S, U, S)))
         self.assertEqual({v.rule for v in pp.check(puzzle, bent)}, {2})
         many = pp.Puzzle.from_text("genre: chocona\nregions:\nab\ncd\nclues: 1 . . 1")
+        with self.assertRaises(pp.MultipleSolutionsError):
+            pp.solve(many)
+
+    def test_skyscrapers_clues_givens_and_heights(self):
+        puzzle = pp.Puzzle.from_text("genre: skyscrapers\ntop: 2.\nbottom: ..\nleft: ..\nright: ..\ngrid:\n.2\n..")
+        self.assertIsInstance(puzzle, pp.SkyscrapersPuzzle)
+        self.assertEqual(puzzle.clues, pp.SkyscrapersClues((2, 0), (0, 0), (0, 0), (0, 0), ((0, 2), (0, 0))))
+        self.assertEqual(puzzle.id, "skyscrapers:2x2:2g/a2b")
+        self.assertEqual(pp.solve(puzzle).cells, ((1, 2), (2, 1)))
+        partial = pp.Solution("skyscrapers", ((1, 0), (0, 0)))
+        self.assertIsNotNone(pp.hint(puzzle, partial))
+        wrong = pp.Solution("skyscrapers", ((2, 1), (1, 2)))
+        self.assertEqual({v.rule for v in pp.check(puzzle, wrong)}, {3, 4})
+        clue = [v for v in pp.check(puzzle, wrong) if v.rule == 3][0]
+        self.assertEqual(clue.place, {"clue": {"side": "top", "index": 0}})
+        self.assertEqual(clue.values, {"clue": 2, "seen": 1})
+        many = pp.Puzzle.from_text("genre: skyscrapers\ntop: ..\nbottom: ..\nleft: ..\nright: ..")
         with self.assertRaises(pp.MultipleSolutionsError):
             pp.solve(many)
 

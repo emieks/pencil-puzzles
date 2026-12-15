@@ -37,6 +37,7 @@ fn list_generate_and_aliases() {
     assert_eq!(value[5]["id"], "hitori");
     assert_eq!(value[6]["id"], "kakurasu");
     assert_eq!(value[7]["id"], "kakuro");
+    assert_eq!(value[9]["id"], "skyscrapers");
     let args = ["generate", "index-sums", "--shape", "3x5", "--seed", "42"];
     let a = run(&args, "");
     success(&a);

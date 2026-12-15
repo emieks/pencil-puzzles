@@ -132,6 +132,26 @@ test('Binairo givens are fixed cells and digits are entered as marks',()=>{
   assert.equal(call({operation:'check',genre,puzzle:puzzle.id,marks:['1','.','.','1'],finished:true}).value.solved,true);
 });
 
+test('Skyscrapers clues are on every side and named by side',()=>{
+  const genre='skyscrapers';
+  assert.deepEqual(call({operation:'levels',genre,params:'3x3'}).value,['easy']);
+  assert.deepEqual(call({operation:'levels',genre,params:'4x4'}).value,['easy','medium','hard','expert']);
+  const editor=call({operation:'editor',genre,shape:'2x2',puzzle:null}).value;
+  assert.equal(editor.fields.length,12);
+  assert.deepEqual(editor.fields[2].place,{clue:{side:'bottom',index:0}});
+  assert.equal(editor.view.top_left_clues,true);
+  const values=['2','','','','','','','','','2','',''];
+  const puzzle=call({operation:'compose',genre,shape:editor.shape,values}).value;
+  assert.equal(puzzle.id,'skyscrapers:2x2:2g/a2b');
+  assert.deepEqual(puzzle.view.top,['2','']);
+  assert.deepEqual(puzzle.view.cells.map(c=>[c.value,c.editable]),[['.',true],['2',false],['.',true],['.',true]]);
+  const solved=call({operation:'solve',genre,puzzle:puzzle.id});
+  assert.deepEqual(solved.value.views[0].cells.map(c=>c.value),['1','2','2','1']);
+  const wrong=call({operation:'check',genre,puzzle:puzzle.id,marks:['.','2','1','.'],finished:false}).value;
+  assert.ok(wrong.violations.some(v=>v.rule===3&&v.place.clue.side==='top'&&v.place.clue.index===0));
+  assert.equal(call({operation:'check',genre,puzzle:puzzle.id,marks:['1','2','2','1'],finished:true}).value.solved,true);
+});
+
 test('Chocona regions and numbers are entered per cell',()=>{
   const genre='chocona';
   const editor=call({operation:'editor',genre,shape:'2x3',puzzle:null}).value;

@@ -13,7 +13,7 @@ categories = ["games", "algorithms"]
 [features]
 default = ["all-genres"]
 # Every genre. Turn off default features and pick genres to build less.
-all-genres = ["aquarium", "binairo", "chocona", "fillomino", "hashi", "hitori", "kakurasu", "kakuro", "nurikabe", "sudoku"]
+all-genres = ["aquarium", "binairo", "chocona", "fillomino", "hashi", "hitori", "kakurasu", "kakuro", "nurikabe", "skyscrapers", "sudoku"]
 aquarium = ["dep:pencil-puzzles-aquarium"]
 binairo = ["dep:pencil-puzzles-binairo"]
 chocona = ["dep:pencil-puzzles-chocona"]
@@ -23,9 +23,10 @@ hitori = ["dep:pencil-puzzles-hitori"]
 kakurasu = ["dep:pencil-puzzles-kakurasu"]
 kakuro = ["dep:pencil-puzzles-kakuro"]
 nurikabe = ["dep:pencil-puzzles-nurikabe"]
+skyscrapers = ["dep:pencil-puzzles-skyscrapers"]
 sudoku = ["dep:pencil-puzzles-sudoku"]
 # Serialize and deserialize puzzles, solutions and ratings with serde.
-serde = ["dep:serde", "dep:serde_json", "pencil-puzzles-core/serde", "pencil-puzzles-aquarium?/serde", "pencil-puzzles-binairo?/serde", "pencil-puzzles-chocona?/serde", "pencil-puzzles-fillomino?/serde", "pencil-puzzles-hashi?/serde", "pencil-puzzles-hitori?/serde", "pencil-puzzles-kakurasu?/serde", "pencil-puzzles-kakuro?/serde", "pencil-puzzles-sudoku?/serde", "pencil-puzzles-nurikabe?/serde"]
+serde = ["dep:serde", "dep:serde_json", "pencil-puzzles-core/serde", "pencil-puzzles-aquarium?/serde", "pencil-puzzles-binairo?/serde", "pencil-puzzles-chocona?/serde", "pencil-puzzles-fillomino?/serde", "pencil-puzzles-hashi?/serde", "pencil-puzzles-hitori?/serde", "pencil-puzzles-kakurasu?/serde", "pencil-puzzles-kakuro?/serde", "pencil-puzzles-sudoku?/serde", "pencil-puzzles-nurikabe?/serde", "pencil-puzzles-skyscrapers?/serde"]
 
 [dependencies]
 pencil-puzzles-core.workspace = true
@@ -38,6 +39,7 @@ pencil-puzzles-hitori = { workspace = true, optional = true }
 pencil-puzzles-kakurasu = { workspace = true, optional = true }
 pencil-puzzles-kakuro = { workspace = true, optional = true }
 pencil-puzzles-nurikabe = { workspace = true, optional = true }
+pencil-puzzles-skyscrapers = { workspace = true, optional = true }
 pencil-puzzles-sudoku = { workspace = true, optional = true }
 
 serde = { version = "1", features = ["derive"], optional = true }

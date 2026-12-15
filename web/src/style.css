@@ -379,6 +379,12 @@ button.cell:hover:not(:disabled) { background: var(--subtle); border: 0; }
   .game-picture .board { --size: round(down, 100cqw / (var(--cols, 9) + 1), 1px); }
   .game-picture .board:has(th.clue[data-row]):not(:has(th[scope="row"])), .game-picture .board:has(th.clue[data-col]):not(:has(th[scope="col"])) { --size: round(down, 100cqw / (var(--cols, 9) + 2), 1px); }
 }
+/* A board with clues on every side, such as skyscrapers', gives each clue three quarters of a cell, so the board fills the tile. */
+.game-picture .board:has(th[data-clue]) { --size: calc(100cqw / (var(--cols, 9) - .5)); }
+@supports (width: round(down, 1.5px, 1px)) {
+  .game-picture .board:has(th[data-clue]) { --size: round(down, 100cqw / (var(--cols, 9) - .5), 1px); }
+}
+.game-picture .board:has(th[data-clue]) th { width: calc(var(--size) * .75); padding: 0; }
 .game-picture .cell { height: calc(var(--size) - 1px); }
 /* A filled cell's table cell has the same colour, so no dark strip shows where the cell's edge is rounded to the screen's pixels. */
 .game-picture td:has(> .cell.shaded) { background: var(--shaded); }

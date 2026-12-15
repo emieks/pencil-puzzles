@@ -128,7 +128,8 @@ pub struct Input {
     feature = "kakurasu",
     feature = "kakuro",
     feature = "sudoku",
-    feature = "nurikabe"
+    feature = "nurikabe",
+    feature = "skyscrapers"
 ))]
 mod typed {
     use super::*;
@@ -431,6 +432,8 @@ mod typed {
     pub(super) static KAKURO: Adapter<crate::kakuro::Kakuro> = Adapter(PhantomData);
     #[cfg(feature = "nurikabe")]
     pub(super) static NURIKABE: Adapter<crate::nurikabe::Nurikabe> = Adapter(PhantomData);
+    #[cfg(feature = "skyscrapers")]
+    pub(super) static SKYSCRAPERS: Adapter<crate::skyscrapers::Skyscrapers> = Adapter(PhantomData);
     #[cfg(feature = "sudoku")]
     pub(super) static SUDOKU: Adapter<crate::sudoku::Sudoku> = Adapter(PhantomData);
 }
@@ -454,6 +457,8 @@ static GENRES: &[&dyn DynGenre] = &[
     &typed::KAKURO,
     #[cfg(feature = "nurikabe")]
     &typed::NURIKABE,
+    #[cfg(feature = "skyscrapers")]
+    &typed::SKYSCRAPERS,
     #[cfg(feature = "sudoku")]
     &typed::SUDOKU,
 ];

@@ -241,6 +241,7 @@ dependencies = [
  "pencil-puzzles-kakurasu",
  "pencil-puzzles-kakuro",
  "pencil-puzzles-nurikabe",
+ "pencil-puzzles-skyscrapers",
  "pencil-puzzles-sudoku",
  "serde",
  "serde_json",
@@ -363,6 +364,16 @@ dependencies = [
  "pyo3",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "pencil-puzzles-skyscrapers"
+version = "0.5.0"
+dependencies = [
+ "pencil-puzzles-core",
+ "serde",
+ "serde_json",
+ "wasm-bindgen-test",
 ]
 
 [[package]]
