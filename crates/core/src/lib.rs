@@ -35,7 +35,7 @@ pub mod text;
 pub use budget::{Budget, BudgetExceeded};
 pub use difficulty::{Difficulty, ParseDifficultyError};
 pub use error::{ParseError, Position};
-pub use place::{CandidateFact, Hint, Literal, PatternProof, Place, Step, Violation};
+pub use place::{CandidateFact, Hint, Literal, PatternProof, Place, Side, Step, Violation};
 pub use rating::{Metrics, RateError, Rating};
 pub use record::Record;
 pub use rng::SplitMix64;

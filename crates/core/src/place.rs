@@ -37,6 +37,28 @@ pub enum Place {
         /// The second cell's column, counted from 0.
         col2: u32,
     },
+    /// A clue outside the grid, such as a Skyscrapers clue.
+    Clue {
+        /// The side of the grid the clue is on.
+        side: Side,
+        /// The row (left and right) or column (top and bottom), counted from 0.
+        index: u32,
+    },
+}
+
+/// A side of a rectangular board.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
+pub enum Side {
+    /// Above the board.
+    Top,
+    /// Right of the board.
+    Right,
+    /// Below the board.
+    Bottom,
+    /// Left of the board.
+    Left,
 }
 
 impl fmt::Display for Place {
@@ -66,6 +88,15 @@ impl fmt::Display for Place {
                 u64::from(*row2) + 1,
                 u64::from(*col2) + 1
             ),
+            Self::Clue { side, index } => {
+                let (word, line) = match side {
+                    Side::Top => ("above", "column"),
+                    Side::Right => ("right of", "row"),
+                    Side::Bottom => ("below", "column"),
+                    Side::Left => ("left of", "row"),
+                };
+                write!(f, "the clue {word} {line} {}", u64::from(*index) + 1)
+            }
         }
     }
 }

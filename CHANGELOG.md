@@ -7,6 +7,10 @@ ratings **(new ratings)**.
 
 ## [Unreleased]
 
+### Added
+
+- Rust: `Place::Clue`, `Side` and `View::top_left_clues`.
+
 ### Fixed
 
 - Web app: Check no longer marks unmarked cells, and its marks stay while
