@@ -45,6 +45,8 @@ function highlightMode(view){
   if(view.cells.some(c=>c.block))return 'runs';
   if(view.marks.length>3&&view.cells.some(c=>c.region!==null&&c.region!==undefined))return 'regions';
   if(view.cells.some(c=>c.label&&c.editable))return 'lines';
+  // Digits with clues on every side (Skyscrapers) hold each digit once per row and column, as Sudoku does.
+  if(view.top_left_clues&&view.marks.length>3)return 'regions';
   return view.marks.length>3?'group':'none';
 }
 /** Whether the board has walls between regions, as Aquarium has. Such a board has no selected cell: a ring would lie on the walls. */
@@ -64,7 +66,7 @@ function peerCells(view,index,mode){
   if(mode==='runs')return runCells(view,index);
   const peers=new Set();if(mode!=='regions')return peers;
   const r0=Math.floor(index/view.cols),c0=index%view.cols,region=view.cells[index].region;
-  view.cells.forEach((cell,j)=>{if(j!==index&&(Math.floor(j/view.cols)===r0||j%view.cols===c0||cell.region===region))peers.add(j);});
+  view.cells.forEach((cell,j)=>{if(j!==index&&(Math.floor(j/view.cols)===r0||j%view.cols===c0||(region!=null&&cell.region===region)))peers.add(j);});
   return peers;
 }
 /** The cells joined to `index` by sides through cells with the same value. */
@@ -102,9 +104,11 @@ function board(view,{interactive=false,notes,selected=-1,selection,wrong}={}){
   const bridges=new Map();
   if(interactive)(view.links||[]).forEach(l=>{const lines=view.link_marks?.find(m=>m.value===l.value)?.lines??0,p=l.place.link;if(lines)for(const j of [p.row*view.cols+p.col,p.row2*view.cols+p.col2])bridges.set(j,(bridges.get(j)||0)+lines);});
   const header=(text,on,className='')=>{const th=element('th',text,(className+(on?' hl':'')).trim()||undefined);return th;};
-  if(view.top.length){const row=document.createElement('tr');if(left)row.append(element('th',''));for(let c=0;c<view.cols;c++){const th=header(view.top[c]||'',c===sc);th.scope='col';row.append(th);}if(right)row.append(element('th',''));table.append(row);}
+  // With clues on every side, each clue is named by its side and line, so Check and the editor can find it.
+  const sides=!!view.top_left_clues,named=(th,side,k)=>{if(sides)th.dataset.clue=`${side}-${k}`;return th;};
+  if(view.top.length){const row=document.createElement('tr');if(left)row.append(element('th',''));for(let c=0;c<view.cols;c++){const th=named(header(view.top[c]||'',c===sc,sides?'clue':''),'top',c);th.scope='col';row.append(th);}if(right)row.append(element('th',''));table.append(row);}
   for(let r=0;r<view.rows;r++){
-    const row=document.createElement('tr');if(left){const th=header(view.left[r]||'',r===sr);th.scope='row';row.append(th);}
+    const row=document.createElement('tr');if(left){const th=named(header(view.left[r]||'',r===sr,sides?'clue':''),'left',r);th.scope='row';row.append(th);}
     for(let c=0;c<view.cols;c++){
       const i=r*view.cols+c,cell=view.cells[i],choice=view.marks.find(m=>m.value===cell.value),noted=!!notes?.[i]&&cell.value===blank;
       const td=document.createElement('td');td.dataset.cellRow=String(r);td.dataset.cellCol=String(c);if(cell.region!==null&&cell.region!==undefined)td.dataset.region=String(cell.region);
@@ -134,9 +138,9 @@ function board(view,{interactive=false,notes,selected=-1,selection,wrong}={}){
       if(interactive){button.type='button';button.tabIndex=i===focus&&!walled?0:-1;}
       td.append(button);row.append(td);
     }
-    if(right){const clue=header(view.right[r]||'',r===sr,'clue');clue.dataset.row=String(r);row.append(clue);}table.append(row);
+    if(right){const clue=named(header(view.right[r]||'',r===sr,'clue'),'right',r);clue.dataset.row=String(r);row.append(clue);}table.append(row);
   }
-  if(view.bottom.length){const row=document.createElement('tr');if(left)row.append(element('th',''));for(let c=0;c<view.cols;c++){const clue=header(view.bottom[c]||'',c===sc,'clue');clue.dataset.col=String(c);row.append(clue);}if(right)row.append(element('th',''));table.append(row);}
+  if(view.bottom.length){const row=document.createElement('tr');if(left)row.append(element('th',''));for(let c=0;c<view.cols;c++){const clue=named(header(view.bottom[c]||'',c===sc,'clue'),'bottom',c);clue.dataset.col=String(c);row.append(clue);}if(right)row.append(element('th',''));table.append(row);}
   if(table.querySelector('.wall-top,.wall-left'))table.classList.add('walled');
   return view.links?.length?linked(table,view,interactive,wrong):table;
 }
@@ -315,7 +319,7 @@ function player(game){
     const unmarked=e=>{const i=Number((e.dataset.index?e:e.querySelector('[data-index]'))?.dataset.index);return i>=0&&i<cellCount()&&values[i]===blank();};
     for(const v of broken){
       const p=v.place;let selector=p==='board'?'td':'';
-      if(p&&typeof p==='object'){if('row'in p)selector=`[data-row="${p.row}"],[data-cell-row="${p.row}"]`;else if('col'in p)selector=`[data-col="${p.col}"],[data-cell-col="${p.col}"]`;else if('region'in p)selector=`[data-region="${p.region}"]`;else if('cell'in p)selector=`[data-index="${p.cell.row*current.view.cols+p.cell.col}"]`;else if('link'in p)selector=`[data-link-place="${linkKey(p.link)}"]`;}
+      if(p&&typeof p==='object'){if('row'in p)selector=`[data-row="${p.row}"],[data-cell-row="${p.row}"]`;else if('col'in p)selector=`[data-col="${p.col}"],[data-cell-col="${p.col}"]`;else if('region'in p)selector=`[data-region="${p.region}"]`;else if('cell'in p)selector=`[data-index="${p.cell.row*current.view.cols+p.cell.col}"]`;else if('link'in p)selector=`[data-link-place="${linkKey(p.link)}"]`;else if('clue'in p){const {side,index}=p.clue;selector=`[data-clue="${side}-${index}"],[data-cell-${side==='left'||side==='right'?'row':'col'}="${index}"]`;}}
       if(selector)boardBox.querySelectorAll(selector).forEach(c=>{if(!unmarked(c))c.classList.add('invalid');});
     }
   }
@@ -513,7 +517,7 @@ function solver(game){
   let editor=null;let busy=false;let fields=[];
   const showResult=on=>{$('#solver-controls').classList.toggle('has-result',on);if(!on)$('#tab-player').href=`${id}/player/`;};
   function invalidate(){showResult(false);status('');}
-  function label(place){if('row'in place)return `Row ${place.row+1} clue`;if('col'in place)return `Column ${place.col+1} clue`;return `Row ${place.cell.row+1}, column ${place.cell.col+1}`;}
+  function label(place){if('row'in place)return `Row ${place.row+1} clue`;if('col'in place)return `Column ${place.col+1} clue`;if('clue'in place){const {side,index}=place.clue,line=side==='left'||side==='right'?'Row':'Column';return `${line} ${index+1} clue, ${side}`;}return `Row ${place.cell.row+1}, column ${place.cell.col+1}`;}
   // Arrow keys move to the nearest clue input that way; in text inputs, Left and Right first move through the text.
   function moveBetweenFields(e){
     const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],input=e.target.closest?.('.clue-input');
@@ -531,6 +535,7 @@ function solver(game){
       let target;
       if('row'in field.place)target=table.querySelector(`[data-row="${field.place.row}"]`);
       else if('col'in field.place)target=table.querySelector(`[data-col="${field.place.col}"]`);
+      else if('clue'in field.place)target=table.querySelector(`[data-clue="${field.place.clue.side}-${field.place.clue.index}"]`);
       else {const cell=table.querySelector(`[data-index="${field.place.cell.row*value.view.cols+field.place.cell.col}"]`);target=cell?.parentElement;}
       if(!target)throw new Error('This puzzle editor has an unsupported clue location.');target.replaceChildren(input);return input;
     });
