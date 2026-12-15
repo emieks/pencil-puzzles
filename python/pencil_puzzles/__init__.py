@@ -22,7 +22,7 @@ __all__ = [
     "ChoconaClues", "ChoconaPuzzle",
     "Difficulty", "FillominoPuzzle", "Generated", "HashiPuzzle", "HitoriPuzzle", "KakurasuClues", "KakurasuPuzzle", "KakuroPuzzle", "Limits", "Mark",
     "MultipleSolutionsError", "NoSolutionError", "NurikabePuzzle", "ParseError",
-    "PencilPuzzlesError", "Puzzle", "Rating",
+    "PencilPuzzlesError", "Puzzle", "Rating", "SkyscrapersClues", "SkyscrapersPuzzle",
     "Solution", "Step", "SudokuPuzzle", "UnratedPuzzleError", "UnsupportedRequestError",
     "Violation", "check", "generate", "genres", "hint", "rate", "solve",
 ]
@@ -172,8 +172,8 @@ class Violation:
 
 @dataclass(frozen=True)
 class Solution:
-    """A complete or partial answer: numbers for sudoku, fillomino and kakuro
-    (0 for unmarked, None for kakuro blocks), 0 and 1 for binairo (None for
+    """A complete or partial answer: numbers for sudoku, skyscrapers, fillomino
+    and kakuro (0 for unmarked, None for kakuro blocks), 0 and 1 for binairo (None for
     unmarked), each cell's text for hashi (`"."`, an island number, `"-"`,
     `"="`, `"|"` or `"H"`), `Mark` values otherwise."""
     genre: str
@@ -185,7 +185,7 @@ class Solution:
 
     @classmethod
     def _read(cls, genre: str, rows: list[str]) -> Solution:
-        if genre == "sudoku":
+        if genre in ("sudoku", "skyscrapers"):
             cells = tuple(tuple(int(c) if c.isdigit() else 0 for c in row) for row in rows)
         elif genre == "fillomino":
             cells = tuple(tuple(0 if t == "." else int(t) for t in _tokens(rows, row)) for row in rows)
@@ -224,7 +224,7 @@ class Solution:
         def text(value: int | Mark) -> str:
             if isinstance(value, Mark):
                 return value.value
-            if self.genre == "sudoku" and type(value) is int and 0 <= value <= 9:
+            if self.genre in ("sudoku", "skyscrapers") and type(value) is int and 0 <= value <= 9:
                 return str(value) if value else "."
             return Mark(value).value
         return ["".join(text(v) for v in row) for row in self.cells]
@@ -348,6 +348,22 @@ class ChoconaPuzzle(Puzzle):
     clues: ChoconaClues
 
 
+class SkyscrapersClues(NamedTuple):
+    """Skyscrapers clues: the building counts above and below each column and
+    left and right of each row, 0 for no clue, and the given heights, 0 for
+    cells without one."""
+    top: tuple[int, ...]
+    bottom: tuple[int, ...]
+    left: tuple[int, ...]
+    right: tuple[int, ...]
+    givens: tuple[tuple[int, ...], ...]
+
+
+@dataclass(frozen=True)
+class SkyscrapersPuzzle(Puzzle):
+    clues: SkyscrapersClues
+
+
 def _tokens(rows: list[str], row: str) -> list[str]:
     """A grid row's cells: space-separated when any row of the grid has a space."""
     return row.split(" ") if any(" " in r for r in rows) else list(row)
@@ -395,6 +411,14 @@ def _puzzle(handle: Any) -> Puzzle:
         regions = tuple(tuple(letters.index(t) if t in letters else int(t) - 1 for t in _tokens(rows, row))
                         for row in rows)
         return ChoconaPuzzle(*common, ChoconaClues(regions, tuple(clues["clues"])))
+    if genre == "skyscrapers":
+        def side(text: str) -> tuple[int, ...]:
+            return tuple(int(c) if c.isdigit() else 0 for c in text)
+        n = len(clues["top"])
+        rows = clues.get("grid") or ["." * n] * n
+        givens = tuple(tuple(int(c) if c.isdigit() else 0 for c in row) for row in rows)
+        return SkyscrapersPuzzle(*common, SkyscrapersClues(side(clues["top"]), side(clues["bottom"]),
+                                                           side(clues["left"]), side(clues["right"]), givens))
     return KakurasuPuzzle(*common, KakurasuClues(tuple(clues["row_clues"]), tuple(clues["col_clues"])))
 
 

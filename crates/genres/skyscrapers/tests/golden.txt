@@ -1,0 +1,9 @@
+# params difficulty seed id
+1x1 easy 0 skyscrapers:1x1:d
+4x4 medium 0 skyscrapers:4x4:a3d3233a1d
+6x6 easy 0 skyscrapers:6x6:5g633c532b4a2b
+6x6 medium 0 skyscrapers:6x6:5g633c53c4a2b
+6x6 hard 0 skyscrapers:6x6:1a4a33a3b2b34a2432a5b/zg2b
+6x6 expert 0 skyscrapers:6x6:1b233a3a421a34a243225a1/zg2b
+7x7 easy 0 skyscrapers:7x7:326b3b3a44d55a3b43a5b/a4n3j14b5q
+9x9 medium 0 skyscrapers:9x9:a36a5b4d33c244a5a543c645a33a/b1b3v6j57q4a3a5g7j

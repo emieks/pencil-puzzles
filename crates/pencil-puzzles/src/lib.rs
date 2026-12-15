@@ -68,3 +68,8 @@ pub use pencil_puzzles_sudoku as sudoku;
 /// Nurikabe: numbered islands and one connected shaded sea.
 #[cfg(feature = "nurikabe")]
 pub use pencil_puzzles_nurikabe as nurikabe;
+
+/// Skyscrapers: building heights once per line, with clues counting the
+/// buildings seen from the edge.
+#[cfg(feature = "skyscrapers")]
+pub use pencil_puzzles_skyscrapers as skyscrapers;

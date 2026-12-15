@@ -67,6 +67,13 @@ guide](quickstart.md) shows how they fit together.
 .. autoclass:: ChoconaClues
    :members: regions, numbers
 
+.. autoclass:: SkyscrapersPuzzle
+   :members: clues
+   :undoc-members:
+
+.. autoclass:: SkyscrapersClues
+   :members: top, bottom, left, right, givens
+
 .. autoclass:: KakurasuPuzzle
    :members: clues
    :undoc-members:

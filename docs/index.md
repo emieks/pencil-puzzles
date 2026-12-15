@@ -39,6 +39,7 @@ part of the package, and the [API reference](api.md) lists every name.
 | [Kakurasu](genres/kakurasu.md) | Shade cells so each row and column clue is the sum of its shaded cells' positions. | 7×7 | 32×32 |
 | [Kakuro](genres/kakuro.md) | Fill the white cells with digits 1–9 so each run adds up to its clue without repeating a digit. | 10×10 | 16×16 |
 | [Nurikabe](genres/nurikabe.md) | Shade a connected sea, leaving islands the size of their numbers and no shaded 2×2 block. | 10×10 | 10×10 |
+| [Skyscrapers](genres/skyscrapers.md) | Fill the grid with building heights, each once per row and column, so each clue counts the buildings seen from it. | 6×6 | 9×9 |
 | [Sudoku](genres/sudoku.md) | Fill rows, columns and boxes with each digit exactly once. | 9×9 | 9×9 (also&nbsp;4×4) |
 
 Each genre's page has its rules, techniques, parameters and formats.
@@ -76,6 +77,7 @@ genres/hitori
 genres/kakurasu
 genres/kakuro
 genres/nurikabe
+genres/skyscrapers
 genres/sudoku
 ```
 

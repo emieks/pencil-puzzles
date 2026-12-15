@@ -30,6 +30,7 @@ Each genre has its own puzzle class:
 | `AquariumPuzzle` | An `AquariumClues` with `rows`, `cols` and `tanks`, which holds each cell's tank number |
 | `BinairoPuzzle` | Rows of given digits, 0 or 1, and `None` for an empty cell |
 | `ChoconaPuzzle` | A `ChoconaClues` with `regions`, which holds each cell's region number, and `numbers`, which holds each region's number or `None` |
+| `SkyscrapersPuzzle` | A `SkyscrapersClues` with `top`, `bottom`, `left` and `right`, the clues on each side with 0 for no clue, and `givens`, rows of given heights with 0 for an empty cell |
 
 ```pycon
 >>> g = pp.generate("kakuro", (6, 6), difficulty="easy", seed=4)

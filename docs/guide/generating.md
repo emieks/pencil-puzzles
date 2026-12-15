@@ -17,7 +17,7 @@ solution and its rating.
 
 ```pycon
 >>> pp.genres()
-('aquarium', 'binairo', 'chocona', 'fillomino', 'hashi', 'hitori', 'kakurasu', 'kakuro', 'nurikabe', 'sudoku')
+('aquarium', 'binairo', 'chocona', 'fillomino', 'hashi', 'hitori', 'kakurasu', 'kakuro', 'nurikabe', 'skyscrapers', 'sudoku')
 ```
 
 An unknown name raises `UnsupportedRequestError`.

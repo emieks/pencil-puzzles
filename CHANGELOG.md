@@ -9,6 +9,7 @@ ratings **(new ratings)**.
 
 ### Added
 
+- Skyscrapers (also called towers).
 - Rust: `Place::Clue`, `Side` and `View::top_left_clues`.
 
 ### Fixed
