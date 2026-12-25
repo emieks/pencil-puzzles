@@ -64,6 +64,18 @@ class PackageTests(unittest.TestCase):
             with self.subTest(old=old), self.assertWarns(DeprecationWarning):
                 self.assertEqual(getattr(puzzle, old), value)
 
+    def test_sudoku_givens_and_boxes(self):
+        puzzle = pp.Puzzle.from_id("sudoku:4x4:....2.3..3.4....")
+        self.assertIsInstance(puzzle, pp.SudokuPuzzle)
+        self.assertEqual(puzzle.clues, ((0, 0, 0, 0), (2, 0, 3, 0), (0, 3, 0, 4), (0, 0, 0, 0)))
+        solution = pp.solve(puzzle)
+        self.assertEqual(solution.cells, ((3, 1, 4, 2), (2, 4, 3, 1), (1, 3, 2, 4), (4, 2, 1, 3)))
+        self.assertEqual(pp.hint(puzzle).technique, "hidden_single")
+        # Swapping the two rows without givens preserves rows and columns but breaks the boxes.
+        first, second, third, fourth = solution.cells
+        wrong = pp.Solution("sudoku", (fourth, second, third, first))
+        self.assertEqual({v.rule for v in pp.check(puzzle, wrong)}, {3})
+
     def test_fillomino_numbers_and_two_digit_sizes(self):
         puzzle = pp.Puzzle.from_text("genre: fillomino\ngrid:\n2.\n..\n.1")
         self.assertIsInstance(puzzle, pp.FillominoPuzzle)
