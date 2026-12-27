@@ -60,6 +60,11 @@ test('one step of Chocona bookkeeping settles cells as the solution has them',()
   }
   assert.ok(steps>20);
 });
+test('a Nurikabe board without sea says so and marks the islands',()=>{
+  const {id,view}=call({operation:'load',genre:'nurikabe',puzzle:'nurikabe:1x2:2,.'});
+  const broken=check('nurikabe',{id,view},[view.cells[0].value,'-']);
+  assert.deepEqual(broken.filter(b=>/sea/.test(b.text)).map(b=>[b.text,b.cells]),[['The board has no sea.',[0,1]]]);
+});
 test('Skyscrapers notes keep the solution and use the clues',()=>{
   assert.deepEqual(clueHeights(Array(4).fill([1,2,3,4]),4,0).map(s=>[...s]),[[1],[2],[3],[4]]);
   assert.deepEqual([...clueHeights(Array(4).fill([1,2,3,4]),1,0)[0]],[4]);

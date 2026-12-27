@@ -109,6 +109,7 @@ export function brokenRules(genre, view, values, violations) {
           return make(numbers.length > 1 ? 'Two numbers are in one island.' : about.minimum > about.clue ? `The island of ${about.clue} has too many cells.` : `The island of ${about.clue} has too little room.`, island);
         }
         if (rule === 4) return make('A 2×2 block is all sea.', [at, at + 1, at + view.cols, at + view.cols + 1]);
+        if (rule === 3 && about.components === 0) return make('The board has no sea.', [...view.cells.keys()].filter(land));
         if (rule === 3) return make('Part of the sea is cut off from the rest.', [...(parts(view, i => !land(i)).find(part => [...part].some(shaded)) ?? [])].filter(shaded));
         const joined = parts(view, land).find(part => [...part].filter(i => !view.cells[i].editable).length > 1);
         if (joined) return make('Two numbers are in one island.', joined);

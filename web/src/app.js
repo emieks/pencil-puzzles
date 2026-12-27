@@ -316,7 +316,7 @@ function player(game){
   function startClock(){if(current&&clock.since===null&&solvedTime===null&&!paused&&!document.hidden&&!$('#help').open)clock.since=performance.now();}
   function pauseClock(){if(clock.since!==null){clock.elapsed+=performance.now()-clock.since;clock.since=null;}}
   const tick=()=>{const t=$('#timer');t.textContent=(solvedTime===null?'':revealed?'Shown · ':'Solved · ')+formatTime(solvedTime??elapsed());t.classList.toggle('solved',solvedTime!==null);};every(tick,1000);
-  listen(document,'visibilitychange',()=>{if(document.hidden){pauseClock();persist();}else startClock();});listen(window,'pagehide',()=>persist());onLeave(()=>{clearTimeout(checkTimer);persist();});
+  listen(document,'visibilitychange',()=>{if(document.hidden){pauseClock();persist();}else{refresh();startClock();}});listen(window,'storage',e=>{if(current&&e.key===saveKey(current.id))refresh();});listen(window,'pagehide',()=>persist());onLeave(()=>{clearTimeout(checkTimer);persist();});
   function sync(){
     const ready=!!current&&!busy&&!paused;
     $('#undo').disabled=!ready||!history?.past.length;$('#redo').disabled=!ready||!history?.future.length;
@@ -328,7 +328,8 @@ function player(game){
     $('#pause').disabled=!current||busy||solvedTime!==null;if($('#pause').title!==(paused?'Resume':'Pause')){$('#pause').innerHTML=paused?icons.resume:icons.pause;$('#pause').title=paused?'Resume':'Pause';$('#pause').setAttribute('aria-label',$('#pause').title);}
     $('#load').disabled=busy;$('#load-input').disabled=busy;
   }
-  let touched=Date.now();
+  // When the puzzle last changed. Always later than before, even if the system clock was set back.
+  let touched=Date.now();const touch=()=>{touched=Math.max(Date.now(),touched+1);};
   const started=()=>!!history&&history.values.some((v,i)=>v!==[...current.view.cells,...(current.view.links||[])][i].value)||!!history?.notes.some(Boolean);
   function progressText(values){
     const view=current.view,n=cellCount(),none=linkMarks()[0]?.value;
@@ -336,12 +337,15 @@ function player(game){
   }
   // Each puzzle keeps its own save; the undo history is kept for the latest puzzle of each game.
   function persist(){
-    if(!current)return;
+    // A later save comes from the same puzzle in another tab.
+    if(!current||readSaved(saveKey(current.id))?.at>touched)return;
     save(key,{id:current.id,params:$('#params').value,difficulty:$('#difficulty').value});
     save(saveKey(current.id),{marks:history.values,notes:history.notes,elapsed:elapsed(),solved:solvedTime,revealed,rating,hints,seen,at:touched,progress:started()?progressText(history.values):null});
     save(stepsKey,{id:current.id,...history.steps(100)});
     const {list,dropped}=remember(readSaved(listKey),current.id,30);save(listKey,list);for(const d of dropped)forget(saveKey(d));
   }
+  /** Shows the marks from another tab when they are newer. */
+  function refresh(){if(current&&!busy&&readSaved(saveKey(current.id))?.at>touched)accept(current);}
   function showSize(value){const preset=[...$('#size').options].some(o=>o.value&&o.value===value);$('#params').value=value;$('#size').value=preset?value:'';$('#params').hidden=preset;availability();}
   /** Cells whose marks contradict the solution; blanks are never mistakes. */
   function wrongMarks(values){
@@ -388,9 +392,9 @@ function player(game){
     markBroken(values);showCombos(values);showHint();sync();
   }
   function changed(){
-    // Leaving a shown solution goes on with the puzzle and its clock.
-    if(revealed){revealed=false;solvedTime=null;startClock();tick();}
-    $('#finish').hidden=true;tip=null;touched=Date.now();draw();persist();if(!broken)status('');scheduleCheck();
+    // Changing a solved puzzle or leaving a shown solution goes on with the puzzle and its clock.
+    if(revealed||solvedTime!==null){revealed=false;solvedTime=null;startClock();tick();}
+    $('#finish').hidden=true;tip=null;touch();draw();persist();if(!broken)status('');scheduleCheck();
   }
   const partialCheck=()=>engine.call({operation:'check',genre:id,puzzle:current.id,marks:history.values,finished:false});
   /** The rules Check found broken in these marks, with the cells and clues in each. */
@@ -430,9 +434,16 @@ function player(game){
       // Best times count puzzles solved without help.
       const bests=readSaved(bestKey)||{},kind=bestKind();before=bests[kind]??null;
       if(kind&&!seen&&!hints&&!(before<=solvedTime&&before!==null)){bests[kind]=solvedTime;save(bestKey,bests);}
-      persist();
+      touch();persist();
     }
     showFinish(before);status($('#finish-title').textContent,'quiet');sync();
+  }
+  /** Shows a saved puzzle as solved. Older versions kept the solved time after marks were cleared, so the marks are checked first. */
+  async function restoreSolved(){
+    const puzzle=current.id,seq=checkSeq,marks=history.values;let still=true;
+    try{still=(await engine.call({operation:'check',genre:id,puzzle,marks,finished:true})).solved;}catch{/* The Check button reports errors. */}
+    if(seq!==checkSeq||marks!==history.values)return;
+    if(still)solved();else{revealed=false;solvedTime=null;startClock();tick();status('');sync();persist();}
   }
   const bestKind=()=>current.params&&rating?`${current.params} ${rating}`:null;
   /** The panel for a finished puzzle. `before` is the best time before this one, for a puzzle solved just now. */
@@ -500,7 +511,7 @@ function player(game){
       }
       hints++;status('');
     });
-    if(tip){draw(undefined,false);persist();$($('#hint-next').hidden?'#hint-close':'#hint-next').focus({preventScroll:true});}
+    if(tip){draw(undefined,false);touch();persist();$($('#hint-next').hidden?'#hint-close':'#hint-next').focus({preventScroll:true});}
   }
   function scheduleCheck(){clearTimeout(checkTimer);checkTimer=setTimeout(async()=>{const seq=++checkSeq,marks=history.values;
     // While Check's marks are shown, each change checks again, so fixed cells lose their marks and the rest keep them.
@@ -639,7 +650,7 @@ function player(game){
     const first=value.view.cells.findIndex(c=>c.editable);select(ends.size?Math.min(...ends.keys()):first>=0?first:0);
     $('#tab-solver').href=`${id}/solver/?puzzle=${encodeURIComponent(value.id)}`;showPuzzle(value,push);
     showRating();
-    draw(undefined,focus);startClock();tick();persist();if(solvedTime===null)status('');else solved();
+    draw(undefined,focus);startClock();tick();persist();status('');if(solvedTime!==null)restoreSolved();
     if(!rating){const puzzle=value.id;engine.call({operation:'rate',genre:id,puzzle}).then(r=>{if(current?.id===puzzle&&r?.level){rating=r.level;showRating();persist();}}).catch(()=>{/* Puzzles without one solution have no rating. */});}
     if(showMistakes)loadSolution();
   }
@@ -695,7 +706,11 @@ function player(game){
   // The rules open by themselves the first time a game is played. The clock waits while they are open.
   const help=$('#help'),rulesKey='pencil-rules:'+id,openHelp=()=>{pauseClock();help.showModal();};
   $('#show-help').onclick=openHelp;$('#help-close').onclick=()=>help.close();help.addEventListener('close',()=>startClock());
-  for(const box of [help,loadBox])box.addEventListener('click',e=>{if(e.target===box)box.close();});
+  // A press and release outside a dialog closes it. Its padding is part of the dialog.
+  for(const box of [help,loadBox]){
+    const outside=e=>{const r=box.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;};let pressed=false;
+    box.addEventListener('pointerdown',e=>{pressed=outside(e);});box.addEventListener('click',e=>{if(e.target===box&&pressed&&outside(e))box.close();});
+  }
   if(game.picture){const picture=element('div',undefined,'game-picture');picture.setAttribute('aria-hidden','true');picture.inert=true;picture.append(board(game.picture));$('#example').prepend(picture);$('#example').hidden=false;}
   const saved=readSaved(key);showSize(saved?.params||game.params);if(saved?.difficulty&&[...$('#difficulty').options].some(o=>o.value===saved.difficulty))$('#difficulty').value=saved.difficulty;availability();
   const supplied=new URLSearchParams(location.search).get('puzzle')||saved?.id;
@@ -746,7 +761,8 @@ function solver(game){
     $('#editor-grid').replaceChildren(table);invalidate();
   }
   async function action(message,run){if(busy)return;busy=true;$('#solver-controls').disabled=true;$('#import').disabled=true;status(message);try{await run();}catch(e){status(errorMessage(e),'error');}finally{busy=false;$('#solver-controls').disabled=false;$('#import').disabled=false;}}
-  async function open(puzzle){await action('Loading…',async()=>{drawEditor(await engine.call({operation:'editor',genre:id,shape:$('#editor-shape').value,puzzle:puzzle||null}));status('');});}
+  // A puzzle has its own size, so the size in the text box is used only for an empty grid.
+  async function open(puzzle){await action('Loading…',async()=>{drawEditor(await engine.call({operation:'editor',genre:id,shape:puzzle?game.params:$('#editor-shape').value,puzzle:puzzle||null}));status('');});}
   // The size menu opens an empty grid of the chosen size. Custom shows the text box, which Enter applies.
   customMenu($('#editor-size'));
   const syncSize=()=>{const shape=$('#editor-shape').value,preset=[...$('#editor-size').options].some(o=>o.value&&o.value===shape);$('#editor-size').value=preset?shape:'';$('#editor-shape').hidden=preset;};
