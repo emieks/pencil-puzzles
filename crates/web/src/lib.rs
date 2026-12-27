@@ -48,6 +48,11 @@ enum Request {
         marks: Vec<String>,
         finished: bool,
     },
+    Hint {
+        genre: String,
+        puzzle: String,
+        marks: Vec<String>,
+    },
 }
 fn input(genre: &str, puzzle: &str) -> Result<Input, RegistryError> {
     let mut inputs = read(puzzle)?;
@@ -174,6 +179,32 @@ fn execute(request: Request) -> Result<Value, RegistryError> {
                     .all(|(mark, cell)| !cell.editable || mark != &cell.value)
                     && view.links.iter().all(|link| !link.editable));
             Ok(json!({"violations":violations,"solved":complete && violations.is_empty()}))
+        }
+        Request::Hint {
+            genre,
+            puzzle,
+            marks,
+        } => {
+            let input = input(&genre, &puzzle)?;
+            let answer = input.genre.answer_from_values(&input.text, &marks)?;
+            let steps = input
+                .genre
+                .hint_steps(&input.text, Some(&answer), &budget)?;
+            Ok(json!(
+                steps
+                    .iter()
+                    .map(|s| {
+                        let facts = s.step.proof.iter().flat_map(|proof| &proof.facts);
+                        json!({
+                            "technique": s.step.technique,
+                            "level": s.step.level,
+                            "places": facts.map(|fact| &fact.place).collect::<Vec<_>>(),
+                            "removed": s.step.removed,
+                            "settles": s.settles,
+                        })
+                    })
+                    .collect::<Vec<_>>()
+            ))
         }
     }
 }

@@ -336,7 +336,8 @@ See [the framework design](design/framework.md).
 8. Implement the builder and edit moves on the shared generator loop
    (P7, T3, T4).
 9. Add the corpus (C1-C4, T7) and record the benchmark (B1-B4).
-10. Register the genre (I1) and add a line to `CHANGELOG.md`.
+10. Register the genre (I1), write a sentence for the game and for
+    each technique in `web/src/hints.js` and add a line to `CHANGELOG.md`.
 
 ## Changing these guidelines
 

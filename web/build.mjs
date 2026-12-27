@@ -59,14 +59,17 @@ function page(meta, route) {
 }
 // The seed of each game's example puzzle, where seed 0 does not make a good picture.
 const exampleSeeds = { aquarium: '10' };
+// The size of each game's picture. Small boards are easier to read; a game without an entry uses its default size.
+const pictureSizes = { aquarium: '6x6', binairo: '6x6', chocona: '6x6', fillomino: '5x5', hashi: '7x7', hitori: '5x5', kakurasu: '5x5', kakuro: '6x6', nurikabe: '5x5', skyscrapers: '4x4' };
 const routes = [''];
 for (const game of catalogue) {
   const id = game.metadata.id;
   if (!/^[a-z][a-z0-9-]*$/.test(id)) throw new Error('Invalid genre route');
   const example = call({ operation: 'generate', genre: id, params: game.params, difficulty: 'easy', seed: exampleSeeds[id] ?? '0' });
   game.example = example.id;
-  // The home page shows each game as its solved example board.
-  game.picture = call({ operation: 'solve', genre: id, puzzle: example.id }).views[0];
+  // The home page and the rules show a small solved board.
+  const small = call({ operation: 'generate', genre: id, params: pictureSizes[id] ?? game.params, difficulty: 'easy', seed: '0' });
+  game.picture = call({ operation: 'solve', genre: id, puzzle: small.id }).views[0];
   const fixed = fixedSizes(id);
   game.sizes = fixed || await sizes(id, game.params);
   game.custom = !fixed;
