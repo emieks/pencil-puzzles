@@ -111,12 +111,15 @@ fn from_marks(
     // Player marks are written-in digits, like givens: clearing their peers
     // is bookkeeping, not a naked single.
     let mut placed = crate::human::given_cells(puzzle);
+    let n = puzzle.shape().size();
     for (i, &v) in answer.cells.iter().enumerate() {
         if v != 0 {
             placed[i] = true;
             if v != solution.cells[i] {
                 return Err(HintError::InvalidAnswer(format!(
-                    "the mark at cell {i} disagrees with the solution"
+                    "the mark in row {}, column {} is wrong",
+                    i / n + 1,
+                    i % n + 1
                 )));
             }
             masks[i] &= 1 << (v - 1);
