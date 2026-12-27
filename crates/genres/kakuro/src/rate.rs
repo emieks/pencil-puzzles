@@ -77,11 +77,13 @@ impl From<RateError> for HintError {
     }
 }
 
-/// The next step for partial digits that agree with the solution: the
-/// first technique a solver would use, after routine bookkeeping. Hints
-/// never reveal the solution; if the techniques cannot continue, the puzzle
-/// is reported unrated.
-pub fn hint(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Hint, HintError> {
+/// The trace from a player's marks, with the candidates it starts from, or
+/// `None` when the answer is solved.
+fn from_marks(
+    p: &Puzzle,
+    a: &Answer,
+    budget: &Budget,
+) -> Result<Option<(human::Trace, Vec<u16>)>, HintError> {
     if !p.fits(a) {
         return Err(HintError::InvalidAnswer(
             "the answer does not fit the puzzle".into(),
@@ -110,9 +112,21 @@ pub fn hint(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Hint, HintError> 
         }
     }
     if placed.iter().all(|&p| p) {
-        return Ok(Hint::Solved);
+        return Ok(None);
     }
     let trace = analyze(&grid, start.clone(), placed, budget, Difficulty::Expert)?;
+    Ok(Some((trace, start)))
+}
+
+/// The next step for partial digits that agree with the solution: the
+/// first technique a solver would use, after routine bookkeeping. Hints
+/// never reveal the solution; if the techniques cannot continue, the puzzle
+/// is reported unrated.
+pub fn hint(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Hint, HintError> {
+    let Some((trace, start)) = from_marks(p, a, budget)? else {
+        return Ok(Hint::Solved);
+    };
+    let grid = Grid::new(p);
     if let Some(step) =
         human::first_skill_step(&trace, start.clone(), |i, v| literal(p, &grid, i, v))
     {
@@ -128,4 +142,36 @@ pub fn hint(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Hint, HintError> 
         return Ok(Hint::Step(step));
     }
     Err(HintError::Rating(RateError::Unrated))
+}
+
+/// The steps from a player's marks to the next value they can mark. Empty
+/// when the answer is solved.
+pub fn hint_steps(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Vec<HintStep>, HintError> {
+    let Some((trace, masks)) = from_marks(p, a, budget)? else {
+        return Ok(Vec::new());
+    };
+    let grid = Grid::new(p);
+    let steps = human::steps_to_mark(
+        &trace,
+        masks.clone(),
+        |i, v| literal(p, &grid, i, v),
+        |_, _| true,
+    );
+    if steps.is_empty() {
+        // A cell whose two runs share one digit needs no step to settle it.
+        let cols = p.shape().cols();
+        let only =
+            grid.whites.iter().zip(&masks).position(|(&i, m)| {
+                m.count_ones() == 1 && a.get(i / cols, i % cols) == Mark::Unmarked
+            });
+        if let Some(k) = only {
+            let digit = masks[k].trailing_zeros() as usize;
+            return Ok(vec![human::only_candidate(
+                "single",
+                literal(p, &grid, k, digit),
+            )]);
+        }
+        return Err(HintError::Rating(RateError::Unrated));
+    }
+    Ok(steps)
 }

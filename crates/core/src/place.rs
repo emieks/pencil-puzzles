@@ -178,6 +178,24 @@ pub struct PatternProof {
     pub inference_nodes: u32,
 }
 
+/// A step on the way to the next value a player can mark.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
+#[non_exhaustive]
+pub struct HintStep {
+    /// The deduction.
+    pub step: Step,
+    /// The values it settles. Empty when it only rules out candidates.
+    pub settles: Vec<Literal>,
+}
+
+impl HintStep {
+    /// A step that settles the given values.
+    pub fn new(step: Step, settles: Vec<Literal>) -> Self {
+        Self { step, settles }
+    }
+}
+
 /// The next step for a player, given their partial answer (P9, L19).
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]

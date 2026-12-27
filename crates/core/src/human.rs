@@ -10,7 +10,8 @@
 //! once per solve; cloning the puzzle into it is fine.
 use crate::search::Outcome;
 use crate::{
-    Budget, BudgetExceeded, CandidateFact, Difficulty, Literal, Metrics, PatternProof, Rating, Step,
+    Budget, BudgetExceeded, CandidateFact, Difficulty, HintStep, Literal, Metrics, PatternProof,
+    Rating, Step,
 };
 use std::collections::BTreeSet;
 
@@ -582,6 +583,99 @@ pub fn first_skill_step(
         .map(|(public, _)| public)
 }
 
+/// The hint for a value that was the only candidate from the start, so that
+/// no step of a trace settles it.
+pub fn only_candidate(technique: &str, value: Literal) -> HintStep {
+    let step = Step {
+        level: Difficulty::Easy,
+        technique: technique.into(),
+        removed: Vec::new(),
+        proof: Some(PatternProof {
+            facts: vec![CandidateFact {
+                place: value.place,
+                candidates: vec![value.value.clone()],
+            }],
+            predecessors: Vec::new(),
+            inference_nodes: 1,
+        }),
+    };
+    HintStep::new(step, vec![value])
+}
+
+/// The steps of a trace that lead to the first value a player can mark, with
+/// only the steps it depends on. `markable` tells whether variable `i` can be
+/// marked with the value in a mask. Bookkeeping is left out, unless a later
+/// step depends on values it settles and the player has not marked.
+pub fn steps_to_mark(
+    trace: &Trace,
+    masks: Vec<u16>,
+    literal: impl Fn(usize, usize) -> Literal,
+    markable: impl Fn(usize, u16) -> bool,
+) -> Vec<HintStep> {
+    // Where techniques write values in, bookkeeping only prepares them.
+    let writes = trace
+        .steps
+        .iter()
+        .any(|s| s.kind == Kind::Skill && s.places.is_some());
+    let mut now = masks.clone();
+    let settled: Vec<Vec<(usize, u16)>> = trace
+        .steps
+        .iter()
+        .map(|step| {
+            let mut values = Vec::new();
+            for &(i, keep) in &step.changes {
+                let before = now[i];
+                now[i] &= keep;
+                if before.count_ones() > 1 && now[i].count_ones() == 1 && markable(i, now[i]) {
+                    values.push((i, now[i]));
+                }
+            }
+            match step.places {
+                Some(place) if step.kind == Kind::Skill => vec![place],
+                _ => values,
+            }
+        })
+        .collect();
+    let skill = |k: usize| trace.steps[k].kind == Kind::Skill;
+    // The steps `target` depends on, in order, ending with `target`.
+    let path = |target: usize| {
+        let mut needed = BTreeSet::from([target]);
+        let mut todo = vec![target];
+        while let Some(k) = todo.pop() {
+            for &p in &trace.steps[k].depends_on {
+                if needed.insert(p) {
+                    todo.push(p);
+                }
+            }
+        }
+        needed
+    };
+    let settles = |k: &usize| !settled[*k].is_empty();
+    let all = 0..trace.steps.len();
+    let Some(mut target) = all
+        .clone()
+        .find(|&k| skill(k) && settles(&k))
+        .or_else(|| all.clone().find(settles))
+    else {
+        return Vec::new();
+    };
+    if !writes && let Some(first) = path(target).into_iter().find(settles) {
+        target = first;
+    }
+    let steps = public_steps(trace, masks, &literal);
+    path(target)
+        .into_iter()
+        .filter(|&k| k == target || skill(k))
+        .map(|k| {
+            let values = settled[k]
+                .iter()
+                .map(|&(i, mask)| literal(i, mask.trailing_zeros() as usize))
+                .collect();
+            HintStep::new(steps[k].clone(), values)
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -785,6 +879,31 @@ mod tests {
                 .unwrap()
                 .is_none()
         );
+    }
+
+    #[test]
+    fn steps_to_mark_stop_at_the_first_value_and_keep_what_it_needs() {
+        let literal = |i: usize, v: usize| Literal {
+            place: crate::Place::Row(i as u32),
+            value: v.to_string(),
+        };
+        let trace = run(vec![0b11, 0b11], vec![false; 2], Difficulty::Medium);
+        // `drop` leaves variable 0 with value 1, which can be marked at once.
+        let steps = steps_to_mark(&trace, vec![0b11, 0b11], literal, |_, _| true);
+        assert_eq!(steps.len(), 1);
+        assert_eq!(steps[0].step.technique, "drop");
+        assert_eq!(steps[0].settles, [literal(0, 1)]);
+        // When it cannot be marked, the steps go on to one that writes a value.
+        let steps = steps_to_mark(&trace, vec![0b11, 0b11], literal, |_, _| false);
+        let names: Vec<_> = steps.iter().map(|s| s.step.technique.as_str()).collect();
+        assert_eq!(names, ["drop", "single"]);
+        assert!(steps[0].settles.is_empty());
+        assert_eq!(steps[1].settles, [literal(0, 1)]);
+        // Bookkeeping alone still gives a value.
+        let trace = run(vec![0b01, 0b11], vec![true, false], Difficulty::Easy);
+        let steps = steps_to_mark(&trace, vec![0b01, 0b11], literal, |_, _| true);
+        assert_eq!(steps[0].step.technique, "clear");
+        assert_eq!(steps[0].settles, [literal(1, 1)]);
     }
 
     #[test]

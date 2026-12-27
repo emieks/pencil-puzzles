@@ -82,11 +82,13 @@ impl From<RateError> for HintError {
     }
 }
 
-/// The next step for partial marks that agree with the solution: the
-/// first technique a solver would use, after routine bookkeeping. Hints
-/// never reveal the solution; if the techniques cannot continue, the puzzle
-/// is reported unrated.
-pub fn hint(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Hint, HintError> {
+/// The trace from a player's marks, with the candidates it starts from, or
+/// `None` when the answer is solved.
+fn from_marks(
+    p: &Puzzle,
+    a: &Answer,
+    budget: &Budget,
+) -> Result<Option<(human::Trace, Vec<u16>)>, HintError> {
     if a.shape() != p.shape() {
         return Err(HintError::InvalidAnswer(
             "the answer has the wrong shape".into(),
@@ -112,7 +114,7 @@ pub fn hint(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Hint, HintError> 
         }
     }
     if start.iter().all(|m| m.count_ones() == 1) {
-        return Ok(Hint::Solved);
+        return Ok(None);
     }
     let trace = analyze_state(
         &Grid::new(p),
@@ -121,6 +123,17 @@ pub fn hint(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Hint, HintError> 
         Difficulty::Expert,
         false,
     )?;
+    Ok(Some((trace, start)))
+}
+
+/// The next step for partial marks that agree with the solution: the
+/// first technique a solver would use, after routine bookkeeping. Hints
+/// never reveal the solution; if the techniques cannot continue, the puzzle
+/// is reported unrated.
+pub fn hint(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Hint, HintError> {
+    let Some((trace, start)) = from_marks(p, a, budget)? else {
+        return Ok(Hint::Solved);
+    };
     if let Some(step) = human::first_skill_step(&trace, start.clone(), |i, v| literal(p, i, v)) {
         return Ok(Hint::Step(step));
     }
@@ -134,4 +147,17 @@ pub fn hint(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Hint, HintError> 
         return Ok(Hint::Step(step));
     }
     Err(HintError::Rating(RateError::Unrated))
+}
+
+/// The steps from a player's marks to the next value they can mark. Empty
+/// when the answer is solved.
+pub fn hint_steps(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Vec<HintStep>, HintError> {
+    let Some((trace, start)) = from_marks(p, a, budget)? else {
+        return Ok(Vec::new());
+    };
+    let steps = human::steps_to_mark(&trace, start, |i, v| literal(p, i, v), |_, _| true);
+    if steps.is_empty() {
+        return Err(HintError::Rating(RateError::Unrated));
+    }
+    Ok(steps)
 }

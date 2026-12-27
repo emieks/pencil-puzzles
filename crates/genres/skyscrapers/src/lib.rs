@@ -37,8 +37,8 @@ pub use generate::{GenerateError, GenerateOptions, Generated, generate};
 pub use genre::Skyscrapers;
 pub use model::{Clues, Puzzle, Record, parse_records, write_record};
 pub use pencil_puzzles_core::{
-    Budget, BudgetExceeded, Difficulty, Hint, Literal, ParseError, Place, RateError, Rating, Side,
-    Solutions, Step, Violation,
+    Budget, BudgetExceeded, Difficulty, Hint, HintStep, Literal, ParseError, Place, RateError,
+    Rating, Side, Solutions, Step, Violation,
 };
-pub use rate::{HintError, hint, rate, rate_with_steps};
+pub use rate::{HintError, hint, hint_steps, rate, rate_with_steps};
 pub use shape::{MAX_SIZE, Params, Shape};

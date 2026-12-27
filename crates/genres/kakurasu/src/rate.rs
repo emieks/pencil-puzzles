@@ -1,7 +1,9 @@
 //! Rating and hints with Kakurasu's human techniques (`docs/genres/kakurasu.md`).
 
 use pencil_puzzles_core::human;
-use pencil_puzzles_core::{Budget, Difficulty, Hint, Literal, Place, RateError, Rating, Step};
+use pencil_puzzles_core::{
+    Budget, Difficulty, Hint, HintStep, Literal, Place, RateError, Rating, Step,
+};
 
 use crate::human::{PROFILE, SHADED, UNSHADED, analyze_state, initial_masks};
 use crate::solver::solve;
@@ -56,14 +58,13 @@ fn literal(puzzle: &Puzzle, i: usize, v: usize) -> Literal {
     }
 }
 
-/// The next step for a player: the first technique a solver would use from
-/// the marks so far, after routine bookkeeping. Hints never reveal the
-/// solution: if the supported techniques cannot continue, the result is
-/// [`HintError::Unrated`].
-///
-/// Fails if the puzzle doesn't have exactly one solution, or if a marked
-/// cell disagrees with the solution.
-pub fn hint(puzzle: &Puzzle, answer: &Answer, budget: &Budget) -> Result<Hint, HintError> {
+/// The trace from a player's marks, with the candidates it starts from, or
+/// `None` when the answer is solved.
+fn from_marks(
+    puzzle: &Puzzle,
+    answer: &Answer,
+    budget: &Budget,
+) -> Result<Option<(human::Trace, Vec<u16>)>, HintError> {
     if answer.shape() != puzzle.shape() {
         return Err(HintError::WrongShape);
     }
@@ -86,10 +87,24 @@ pub fn hint(puzzle: &Puzzle, answer: &Answer, budget: &Budget) -> Result<Hint, H
         }
     }
     if masks.iter().all(|m| m.count_ones() == 1) {
-        return Ok(Hint::Solved);
+        return Ok(None);
     }
     let trace = analyze_state(puzzle, masks.clone(), budget, Difficulty::Expert, false)
         .map_err(|_| HintError::BudgetExceeded)?;
+    Ok(Some((trace, masks)))
+}
+
+/// The next step for a player: the first technique a solver would use from
+/// the marks so far, after routine bookkeeping. Hints never reveal the
+/// solution: if the supported techniques cannot continue, the result is
+/// [`HintError::Unrated`].
+///
+/// Fails if the puzzle doesn't have exactly one solution, or if a marked
+/// cell disagrees with the solution.
+pub fn hint(puzzle: &Puzzle, answer: &Answer, budget: &Budget) -> Result<Hint, HintError> {
+    let Some((trace, masks)) = from_marks(puzzle, answer, budget)? else {
+        return Ok(Hint::Solved);
+    };
     if let Some(step) = human::first_skill_step(&trace, masks.clone(), |i, v| literal(puzzle, i, v))
     {
         return Ok(Hint::Step(step));
@@ -104,6 +119,23 @@ pub fn hint(puzzle: &Puzzle, answer: &Answer, budget: &Budget) -> Result<Hint, H
         return Ok(Hint::Step(step));
     }
     Err(HintError::Unrated)
+}
+
+/// The steps from a player's marks to the next value they can mark. Empty
+/// when the answer is solved.
+pub fn hint_steps(
+    puzzle: &Puzzle,
+    answer: &Answer,
+    budget: &Budget,
+) -> Result<Vec<HintStep>, HintError> {
+    let Some((trace, masks)) = from_marks(puzzle, answer, budget)? else {
+        return Ok(Vec::new());
+    };
+    let steps = human::steps_to_mark(&trace, masks, |i, v| literal(puzzle, i, v), |_, _| true);
+    if steps.is_empty() {
+        return Err(HintError::Unrated);
+    }
+    Ok(steps)
 }
 
 /// An error from [`hint`].

@@ -1,7 +1,7 @@
 //! Canonical human technique profiles; unsupported reasoning remains unrated.
 use crate::{
-    Answer, Budget, BudgetExceeded, Difficulty, Hint, Literal, Place, Puzzle, RateError, Rating,
-    Solutions, Step, solve,
+    Answer, Budget, BudgetExceeded, Difficulty, Hint, HintStep, Literal, Place, Puzzle, RateError,
+    Rating, Solutions, Step, solve,
 };
 use pencil_puzzles_core::human::{self, Trace};
 use std::{error::Error, fmt};
@@ -90,8 +90,13 @@ impl From<BudgetExceeded> for HintError {
         Self::Rating(RateError::BudgetExceeded)
     }
 }
-/// Return the next human step; unsupported logic produces Unrated, never a reveal.
-pub fn hint(puzzle: &Puzzle, answer: &Answer, budget: &Budget) -> Result<Hint, HintError> {
+/// The trace from a player's marks, with the candidates it starts from, or
+/// `None` when the answer is solved.
+fn from_marks(
+    puzzle: &Puzzle,
+    answer: &Answer,
+    budget: &Budget,
+) -> Result<Option<(Trace, Vec<u16>)>, HintError> {
     if answer.shape() != puzzle.shape() {
         return Err(HintError::InvalidAnswer(
             "the answer has the wrong shape".into(),
@@ -118,7 +123,7 @@ pub fn hint(puzzle: &Puzzle, answer: &Answer, budget: &Budget) -> Result<Hint, H
         }
     }
     if masks.iter().all(|m| m.count_ones() == 1) {
-        return Ok(Hint::Solved);
+        return Ok(None);
     }
     let initial = masks.clone();
     let choices = crate::human::next_steps(puzzle, &masks, &placed, budget, Difficulty::Expert)?;
@@ -126,12 +131,37 @@ pub fn hint(puzzle: &Puzzle, answer: &Answer, budget: &Budget) -> Result<Hint, H
         return Err(HintError::Rating(RateError::Unrated));
     }
     let a = crate::human::analyze_state(puzzle, masks, placed, budget, Difficulty::Expert, false)?;
+    Ok(Some((a, initial)))
+}
+
+/// Return the next human step; unsupported logic produces Unrated, never a reveal.
+pub fn hint(puzzle: &Puzzle, answer: &Answer, budget: &Budget) -> Result<Hint, HintError> {
+    let Some((a, initial)) = from_marks(puzzle, answer, budget)? else {
+        return Ok(Hint::Solved);
+    };
     // Bookkeeping is applied silently: the hint is the first step a solver
     // has to spot. If bookkeeping alone finishes the grid, show it.
     human::first_skill_step(&a, initial.clone(), |i, v| literal(puzzle, i, v))
         .or_else(|| trace_from(puzzle, &a, initial).into_iter().next())
         .map(Hint::Step)
         .ok_or(HintError::Rating(RateError::Unrated))
+}
+
+/// The steps from a player's marks to the next value they can mark. Empty
+/// when the answer is solved.
+pub fn hint_steps(
+    puzzle: &Puzzle,
+    answer: &Answer,
+    budget: &Budget,
+) -> Result<Vec<HintStep>, HintError> {
+    let Some((a, initial)) = from_marks(puzzle, answer, budget)? else {
+        return Ok(Vec::new());
+    };
+    let steps = human::steps_to_mark(&a, initial, |i, v| literal(puzzle, i, v), |_, _| true);
+    if steps.is_empty() {
+        return Err(HintError::Rating(RateError::Unrated));
+    }
+    Ok(steps)
 }
 
 #[cfg(test)]

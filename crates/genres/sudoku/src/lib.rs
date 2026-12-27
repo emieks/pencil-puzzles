@@ -13,7 +13,7 @@ pub use generate::{GenerateError, GenerateOptions, Generated, generate};
 pub use genre::Sudoku;
 pub use model::{Answer, MAX_SIZE, Params, Puzzle, Record, Shape, parse_records, write_record};
 pub use pencil_puzzles_core::{
-    Budget, BudgetExceeded, Difficulty, Hint, Literal, ParseError, Place, RateError, Rating,
-    Solutions, Step, Violation,
+    Budget, BudgetExceeded, Difficulty, Hint, HintStep, Literal, ParseError, Place, RateError,
+    Rating, Solutions, Step, Violation,
 };
-pub use rate::{Analysis, HintError, analyze, hint, rate, rate_with_steps};
+pub use rate::{Analysis, HintError, analyze, hint, hint_steps, rate, rate_with_steps};

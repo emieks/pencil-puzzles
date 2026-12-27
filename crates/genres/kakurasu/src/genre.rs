@@ -97,6 +97,13 @@ impl Genre for Kakurasu {
     fn hint(puzzle: &Puzzle, answer: &Answer, budget: &Budget) -> Result<Hint, HintError> {
         hint(puzzle, answer, budget)
     }
+    fn hint_steps(
+        puzzle: &Puzzle,
+        answer: &Answer,
+        budget: &Budget,
+    ) -> Result<Vec<HintStep>, HintError> {
+        hint_steps(puzzle, answer, budget)
+    }
     fn editor(shape: Shape, puzzle: Option<&Puzzle>) -> pencil_puzzles_core::PuzzleEditor {
         use pencil_puzzles_core::{ClueInput, PuzzleEditor};
         let blank =

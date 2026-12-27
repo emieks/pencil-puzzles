@@ -1,8 +1,8 @@
 //! Contracts shared by every genre (I1, P1-P10).
 //! Kakurasu and Sudoku exercise both binary and digit-valued answers.
 use crate::{
-    Budget, BudgetExceeded, Difficulty, Hint, ParseError, RateError, Rating, Record, Solutions,
-    Violation, text::Document,
+    Budget, BudgetExceeded, Difficulty, Hint, HintStep, ParseError, RateError, Rating, Record,
+    Solutions, Violation, text::Document,
 };
 use std::{error::Error, fmt::Display, str::FromStr};
 
@@ -153,6 +153,12 @@ pub trait Genre: 'static {
         answer: &Self::Answer,
         budget: &Budget,
     ) -> Result<Hint, Self::HintError>;
+    /// Give the steps up to the next value the player can mark; empty when solved.
+    fn hint_steps(
+        puzzle: &Self::Puzzle,
+        answer: &Self::Answer,
+        budget: &Budget,
+    ) -> Result<Vec<HintStep>, Self::HintError>;
     /// Build a visual clue editor; an existing puzzle supplies its own shape.
     fn editor(shape: Self::Shape, puzzle: Option<&Self::Puzzle>) -> crate::PuzzleEditor;
     /// Validate visual editor fields in their canonical order and make a puzzle.

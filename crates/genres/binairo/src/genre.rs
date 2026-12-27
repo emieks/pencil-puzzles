@@ -108,6 +108,13 @@ impl Genre for Binairo {
     fn hint(puzzle: &Puzzle, answer: &Answer, budget: &Budget) -> Result<Hint, HintError> {
         hint(puzzle, answer, budget)
     }
+    fn hint_steps(
+        puzzle: &Puzzle,
+        answer: &Answer,
+        budget: &Budget,
+    ) -> Result<Vec<HintStep>, HintError> {
+        hint_steps(puzzle, answer, budget)
+    }
     /// Given cells are labelled with their digit and cannot be changed. The
     /// other cells show the answer's marks: 1 shaded, 0 a dot.
     fn view(p: &Puzzle, answer: Option<&Answer>) -> View {

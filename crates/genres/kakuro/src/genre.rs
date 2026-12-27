@@ -126,6 +126,13 @@ impl Genre for Kakuro {
     fn hint(puzzle: &Puzzle, answer: &Answer, budget: &Budget) -> Result<Hint, HintError> {
         hint(puzzle, answer, budget)
     }
+    fn hint_steps(
+        puzzle: &Puzzle,
+        answer: &Answer,
+        budget: &Budget,
+    ) -> Result<Vec<HintStep>, HintError> {
+        hint_steps(puzzle, answer, budget)
+    }
     fn view(p: &Puzzle, answer: Option<&Answer>) -> View {
         let answer = answer.filter(|a| p.fits(a));
         let sh = p.shape();

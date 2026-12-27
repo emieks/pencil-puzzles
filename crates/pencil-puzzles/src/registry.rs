@@ -1,6 +1,6 @@
 //! Object-safe text and JSON adaptation for the typed Genre interface (I1/I2).
 use pencil_puzzles_core::{
-    Budget, Difficulty, Hint, Metadata, ParseError, Rating, Solutions, Violation,
+    Budget, Difficulty, Hint, HintStep, Metadata, ParseError, Rating, Solutions, Violation,
     text::{self, Document},
 };
 use std::error::Error;
@@ -72,6 +72,13 @@ pub trait DynGenre: Sync {
         answer: Option<&str>,
         budget: &Budget,
     ) -> Result<Hint, RegistryError>;
+    /// Give the steps up to the next value the player can mark; empty when solved.
+    fn hint_steps(
+        &self,
+        text: &str,
+        answer: Option<&str>,
+        budget: &Budget,
+    ) -> Result<Vec<HintStep>, RegistryError>;
     /// Replace or omit the solution while preserving the other shared keys.
     fn with_solution(&self, text: &str, answer: Option<&str>) -> Result<String, RegistryError>;
     /// The optional complete solution in a text record.
@@ -339,6 +346,20 @@ mod typed {
                 answer::<G>(&r, source)?
             };
             Ok(G::hint(&r.puzzle, &a, budget)?)
+        }
+        fn hint_steps(
+            &self,
+            text: &str,
+            source: Option<&str>,
+            budget: &Budget,
+        ) -> Result<Vec<HintStep>, RegistryError> {
+            let r = one::<G>(text)?;
+            let a = if source.is_none() && r.solution.is_none() {
+                G::empty_answer(&r.puzzle)
+            } else {
+                answer::<G>(&r, source)?
+            };
+            Ok(G::hint_steps(&r.puzzle, &a, budget)?)
         }
         fn with_solution(&self, text: &str, source: Option<&str>) -> Result<String, RegistryError> {
             let mut r = one::<G>(text)?;

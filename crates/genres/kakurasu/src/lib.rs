@@ -52,11 +52,11 @@ pub use answer::{Answer, Mark};
 pub use check::check;
 pub use generate::{GenerateError, GenerateOptions, Generated, generate};
 pub use pencil_puzzles_core::{
-    Budget, BudgetExceeded, Difficulty, Hint, Literal, ParseError, Place, RateError, Rating, Step,
-    Violation,
+    Budget, BudgetExceeded, Difficulty, Hint, HintStep, Literal, ParseError, Place, RateError,
+    Rating, Step, Violation,
 };
 pub use puzzle::{Puzzle, parse_records, write_record};
-pub use rate::{HintError, hint, rate, rate_with_steps};
+pub use rate::{HintError, hint, hint_steps, rate, rate_with_steps};
 pub use shape::{MAX_SIZE, Params, Shape};
 pub use solver::{Solutions, count_solutions, solve};
 
