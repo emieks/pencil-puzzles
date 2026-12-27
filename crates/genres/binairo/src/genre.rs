@@ -116,14 +116,14 @@ impl Genre for Binairo {
         hint_steps(puzzle, answer, budget)
     }
     /// Given cells are labelled with their digit and cannot be changed. The
-    /// other cells show the answer's marks: 1 shaded, 0 a dot.
+    /// other cells show the answer's marks: 1 shaded, 0 as a digit.
     fn view(p: &Puzzle, answer: Option<&Answer>) -> View {
         let answer = answer.filter(|a| a.shape() == p.shape());
         let sh = p.shape();
         let mut v = View::default();
         v.rows = sh.rows() as u32;
         v.cols = sh.cols() as u32;
-        let mut zero = MarkOption::new("0", "0", "\u{00b7}");
+        let mut zero = MarkOption::new("0", "0", "0");
         zero.tone = "blue".into();
         v.marks = vec![
             MarkOption::new(".", "Unmarked", ""),
@@ -149,7 +149,7 @@ impl Genre for Binairo {
             })
             .collect();
         v.finish_note = "Blanks count as 0s.".into();
-        v.instructions = "Fill every cell with 1 (shaded) or 0 (dot).\nNo three equal digits may be next to each other in a row or column.\nEvery row and every column has as many 0s as 1s.\nNo two rows are the same, and no two columns are the same.".into();
+        v.instructions = "Fill every cell with 1 (shaded) or 0.\nNo three equal digits may be next to each other in a row or column.\nEvery row and every column has as many 0s as 1s.\nNo two rows are the same, and no two columns are the same.".into();
         v
     }
     fn answer_from_values(p: &Puzzle, values: &[String]) -> Result<Answer, ParseError> {
