@@ -441,7 +441,7 @@ fn read_description(desc: &str, shape: Shape) -> Result<Puzzle, (usize, String)>
     let nb = grid::neighbours(rows, cols);
     let wall = |i: usize, j: usize| {
         let (i, j) = (i.min(j), i.max(j));
-        if j == i + 1 {
+        if cols > 1 && j == i + 1 {
             (i / cols) * (cols - 1) + i % cols
         } else {
             across + i

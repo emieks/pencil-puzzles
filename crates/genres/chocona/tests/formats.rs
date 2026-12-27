@@ -36,6 +36,7 @@ fn all_formats_round_trip_with_letters_numbers_and_metadata() {
         "genre: chocona\nregions:\naab\nacc\nclues: 2 . 0".to_string(),
         "genre: chocona\nsource: project\nlicense: MIT\nregions:\naab\nacc\nclues: 3 . 1\nsolution:\n##-\n##-".into(),
         "genre: chocona\nregions:\na\nclues: 1".into(),
+        "genre: chocona\nregions:\na\nb\nb\nclues: . 2".into(),
         single_cells(),
         one_region(),
     ] {
