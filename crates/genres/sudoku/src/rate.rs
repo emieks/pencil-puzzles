@@ -122,12 +122,12 @@ fn from_marks(
             masks[i] &= 1 << (v - 1);
         }
     }
-    if masks.iter().all(|m| m.count_ones() == 1) {
+    if placed.iter().all(|&p| p) {
         return Ok(None);
     }
     let initial = masks.clone();
     let choices = crate::human::next_steps(puzzle, &masks, &placed, budget, Difficulty::Expert)?;
-    if choices.is_empty() {
+    if choices.is_empty() && lone_candidate(puzzle, answer, &masks).is_none() {
         return Err(HintError::Rating(RateError::Unrated));
     }
     let a = crate::human::analyze_state(puzzle, masks, placed, budget, Difficulty::Expert, false)?;
@@ -142,9 +142,22 @@ pub fn hint(puzzle: &Puzzle, answer: &Answer, budget: &Budget) -> Result<Hint, H
     // Bookkeeping is applied silently: the hint is the first step a solver
     // has to spot. If bookkeeping alone finishes the grid, show it.
     human::first_skill_step(&a, initial.clone(), |i, v| literal(puzzle, i, v))
-        .or_else(|| trace_from(puzzle, &a, initial).into_iter().next())
+        .or_else(|| trace_from(puzzle, &a, initial.clone()).into_iter().next())
+        .or_else(|| lone_candidate(puzzle, answer, &initial).map(|hint| hint.step))
         .map(Hint::Step)
         .ok_or(HintError::Rating(RateError::Unrated))
+}
+
+/// The hint for an empty cell with one candidate from the start, which is
+/// the cell of a 1x1 grid: no step of a trace settles it.
+fn lone_candidate(puzzle: &Puzzle, answer: &Answer, masks: &[u16]) -> Option<HintStep> {
+    let i = (0..masks.len())
+        .find(|&i| masks[i].count_ones() == 1 && puzzle.givens()[i] == 0 && answer.cells[i] == 0)?;
+    let digit = masks[i].trailing_zeros() as usize;
+    Some(human::only_candidate(
+        "naked_single",
+        literal(puzzle, i, digit),
+    ))
 }
 
 /// The steps from a player's marks to the next value they can mark. Empty
@@ -157,9 +170,17 @@ pub fn hint_steps(
     let Some((a, initial)) = from_marks(puzzle, answer, budget)? else {
         return Ok(Vec::new());
     };
-    let steps = human::steps_to_mark(&a, initial, |i, v| literal(puzzle, i, v), |_, _| true);
+    let steps = human::steps_to_mark(
+        &a,
+        initial.clone(),
+        |i, v| literal(puzzle, i, v),
+        |_, _| true,
+    );
     if steps.is_empty() {
-        return Err(HintError::Rating(RateError::Unrated));
+        return match lone_candidate(puzzle, answer, &initial) {
+            Some(step) => Ok(vec![step]),
+            None => Err(HintError::Rating(RateError::Unrated)),
+        };
     }
     Ok(steps)
 }

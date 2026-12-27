@@ -117,7 +117,7 @@ fn from_marks(
         start[i] = 1 << (v - 1);
         placed[i] = true;
     }
-    if start.iter().all(|m| m.count_ones() == 1) {
+    if placed.iter().all(|&p| p) {
         return Ok(None);
     }
     let trace = analyze_state(
@@ -145,13 +145,25 @@ pub fn hint(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Hint, HintError> 
     // Bookkeeping alone may finish the grid. Otherwise the techniques
     // cannot continue, and a hint never reveals the solution.
     if trace.solved
-        && let Some(step) = human::public_steps(&trace, start, |i, v| literal(p, i, v))
+        && let Some(step) = human::public_steps(&trace, start.clone(), |i, v| literal(p, i, v))
             .into_iter()
             .next()
     {
         return Ok(Hint::Step(step));
     }
+    if let Some(hint) = lone_candidate(p, a, &start) {
+        return Ok(Hint::Step(hint.step));
+    }
     Err(HintError::Rating(RateError::Unrated))
+}
+
+/// The hint for an empty cell with one candidate from the start, which is
+/// the cell of a 1x1 grid: no step of a trace settles it.
+fn lone_candidate(p: &Puzzle, a: &Answer, masks: &[u16]) -> Option<HintStep> {
+    let i = (0..masks.len())
+        .find(|&i| masks[i].count_ones() == 1 && p.givens()[i] == 0 && a.cells[i] == 0)?;
+    let v = masks[i].trailing_zeros() as usize;
+    Some(human::only_candidate("naked_single", literal(p, i, v)))
 }
 
 /// The steps from a player's marks to the next value they can mark. Empty
@@ -160,9 +172,12 @@ pub fn hint_steps(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Vec<HintSte
     let Some((trace, start)) = from_marks(p, a, budget)? else {
         return Ok(Vec::new());
     };
-    let steps = human::steps_to_mark(&trace, start, |i, v| literal(p, i, v), |_, _| true);
+    let steps = human::steps_to_mark(&trace, start.clone(), |i, v| literal(p, i, v), |_, _| true);
     if steps.is_empty() {
-        return Err(HintError::Rating(RateError::Unrated));
+        return match lone_candidate(p, a, &start) {
+            Some(step) => Ok(vec![step]),
+            None => Err(HintError::Rating(RateError::Unrated)),
+        };
     }
     Ok(steps)
 }

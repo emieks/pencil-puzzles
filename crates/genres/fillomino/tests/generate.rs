@@ -128,3 +128,23 @@ fn regions_of_sixteen_or_more_are_solved_but_unrated() {
     let p = Puzzle::from_id("fillomino:3x5:-15n").unwrap();
     assert!(rate(&p, &Budget::unlimited()).is_ok());
 }
+
+#[test]
+fn the_empty_cell_of_a_1x1_grid_has_a_hint() {
+    let p = Puzzle::from_id("fillomino:1x1:a").unwrap();
+    let mut a = Answer::new(p.shape());
+    let budget = Budget::unlimited();
+    let Hint::Step(step) = hint(&p, &a, &budget).unwrap() else {
+        panic!("the cell is empty");
+    };
+    assert_eq!(step.technique, "exact_room");
+    let steps = hint_steps(&p, &a, &budget).unwrap();
+    assert_eq!(steps.len(), 1);
+    assert_eq!(steps[0].settles[0].value, "1");
+    a.set(0, 0, Mark::Number(1));
+    assert_eq!(hint(&p, &a, &budget).unwrap(), Hint::Solved);
+    assert!(hint_steps(&p, &a, &budget).unwrap().is_empty());
+    let printed = Puzzle::from_id("fillomino:1x1:1").unwrap();
+    let empty = Answer::new(printed.shape());
+    assert_eq!(hint(&printed, &empty, &budget).unwrap(), Hint::Solved);
+}

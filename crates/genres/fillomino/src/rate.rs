@@ -110,7 +110,7 @@ fn from_marks(
             }
         }
     }
-    if start.iter().all(|m| m.count_ones() == 1) {
+    if (0..start.len()).all(|i| !is_open(p, a, i)) {
         return Ok(None);
     }
     let trace = analyze_state(p, start.clone(), budget, Difficulty::Expert, false)?;
@@ -131,13 +131,30 @@ pub fn hint(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Hint, HintError> 
     // Bookkeeping alone may finish the grid. Otherwise the techniques
     // cannot continue, and a hint never reveals the solution.
     if solved(&trace)
-        && let Some(step) = human::public_steps(&trace, start, |i, v| literal(p, i, v))
+        && let Some(step) = human::public_steps(&trace, start.clone(), |i, v| literal(p, i, v))
             .into_iter()
             .next()
     {
         return Ok(Hint::Step(step));
     }
+    if let Some(hint) = lone_candidate(p, a, &start) {
+        return Ok(Hint::Step(hint.step));
+    }
     Err(HintError::Rating(RateError::Unrated))
+}
+
+/// Whether a cell has no printed number and no mark.
+fn is_open(p: &Puzzle, a: &Answer, i: usize) -> bool {
+    let cols = p.shape().cols();
+    p.clues()[i] == 0 && a.get(i / cols, i % cols) == Mark::Unmarked
+}
+
+/// The hint for an empty cell with one candidate from the start, which is
+/// the cell of a 1x1 grid: no step of a trace settles it.
+fn lone_candidate(p: &Puzzle, a: &Answer, masks: &[u16]) -> Option<HintStep> {
+    let i = (0..masks.len()).find(|&i| masks[i].count_ones() == 1 && is_open(p, a, i))?;
+    let v = masks[i].trailing_zeros() as usize;
+    Some(human::only_candidate("exact_room", literal(p, i, v)))
 }
 
 /// The steps from a player's marks to the next value they can mark. Empty
@@ -146,9 +163,12 @@ pub fn hint_steps(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Vec<HintSte
     let Some((trace, start)) = from_marks(p, a, budget)? else {
         return Ok(Vec::new());
     };
-    let steps = human::steps_to_mark(&trace, start, |i, v| literal(p, i, v), |_, _| true);
+    let steps = human::steps_to_mark(&trace, start.clone(), |i, v| literal(p, i, v), |_, _| true);
     if steps.is_empty() {
-        return Err(HintError::Rating(RateError::Unrated));
+        return match lone_candidate(p, a, &start) {
+            Some(step) => Ok(vec![step]),
+            None => Err(HintError::Rating(RateError::Unrated)),
+        };
     }
     Ok(steps)
 }

@@ -132,3 +132,20 @@ fn generator_is_sparse_and_symmetric() {
         }
     }
 }
+
+#[test]
+fn the_empty_cell_of_a_1x1_grid_has_a_hint() {
+    let p = Puzzle::from_id("sudoku:1x1:.").unwrap();
+    let mut a = Answer::new(p.shape());
+    let budget = Budget::unlimited();
+    let Hint::Step(step) = hint(&p, &a, &budget).unwrap() else {
+        panic!("the cell is empty");
+    };
+    assert_eq!(step.technique, "naked_single");
+    let steps = hint_steps(&p, &a, &budget).unwrap();
+    assert_eq!(steps.len(), 1);
+    assert_eq!(steps[0].settles[0].value, "1");
+    a.set(0, 0, 1).unwrap();
+    assert_eq!(hint(&p, &a, &budget).unwrap(), Hint::Solved);
+    assert!(hint_steps(&p, &a, &budget).unwrap().is_empty());
+}
