@@ -88,10 +88,8 @@ function board(view,{interactive=false,notes,selected=-1,selection,wrong,hint,pi
   let peers=new Set(),same=new Set(),across=-1,down=-1;
   // The digit whose notes stand out: the selected cell's, or the one chosen in digit first entry.
   const noteDigit=hint?null:pinned??(from&&from.value!==blank?from.value:null);
-  // Lines between cells: regions have walls, and where the player writes numbers in groups (Fillomino) different numbers and finished groups do.
-  const region=j=>view.cells[j].region??null,sizes=new Map();
-  if(mode==='group')view.cells.forEach((cell,i)=>{if(cell.value===blank||sizes.has(i))return;const group=groupCells(view,i),full=group.size===Number(cell.value);for(const j of group)sizes.set(j,full);});
-  const split=(i,j)=>region(i)!==region(j)||(mode==='group'&&view.cells[i].value!==view.cells[j].value&&((view.cells[i].value!==blank&&view.cells[j].value!==blank)||!!sizes.get(i)||!!sizes.get(j)));
+  // Regions have walls between them.
+  const region=j=>view.cells[j].region??null,split=(i,j)=>region(i)!==region(j);
   if(from&&interactive&&!hint){
     peers=peerCells(view,selected,mode);
     const value=from.label||(from.value!==blank?from.value:null);
@@ -145,7 +143,7 @@ function board(view,{interactive=false,notes,selected=-1,selection,wrong,hint,pi
     if(right){const clue=named(header(view.right[r]||'',r===sr,'clue',done?.rows.has(r)),'right',r);clue.dataset.row=String(r);row.append(clue);}table.append(row);
   }
   if(view.bottom.length){const row=document.createElement('tr');if(left)row.append(element('th',''));for(let c=0;c<view.cols;c++){const clue=named(header(view.bottom[c]||'',c===sc,'clue',done?.cols.has(c)),'bottom',c);clue.dataset.col=String(c);row.append(clue);}if(right)row.append(element('th',''));table.append(row);}
-  if(table.querySelector('.wall-top,.wall-left'))table.classList.add(mode==='group'?'grouped':'walled');
+  if(table.querySelector('.wall-top,.wall-left'))table.classList.add('walled');
   return view.links?.length?linked(table,view,interactive,wrong,hint):table;
 }
 // Links between cell centres (I4), drawn as lines over the table once it has a size.

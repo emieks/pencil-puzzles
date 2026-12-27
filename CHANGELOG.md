@@ -37,7 +37,6 @@ ratings **(new ratings)**.
 - Web app: finished clues are dimmed in aquarium, chocona, kakurasu, kakuro and
   nurikabe. Kakurasu shows what the selected cell's row and column still need,
   and fillomino the size of the selected group.
-- Web app: fillomino has lines between groups.
 - Web app: aquarium and chocona can be played with the keyboard.
 - Web app: dragging marks only cells like the first one, so other marks stay.
 - Web app: on phones the marks and buttons stay on screen while a hint is open.

@@ -427,12 +427,6 @@ kbd { display: inline-block; padding: 3px 5px; border: 1px solid var(--line); bo
 /* At the board's edge a wall ends at the cell, so it stays within the edge. */
 .board td.edge-top.wall-left::after { top: 0; }
 .board td.edge-left.wall-top::before { left: 0; }
-/* Lines between groups of numbers are as thick as the board's edge. */
-.board.grouped td.wall-top::before { top: -1.5px; left: -1.5px; height: 2px; }
-.board.grouped td.wall-left::after { left: -1.5px; top: -1.5px; width: 2px; }
-.board.grouped td.wall-corner::before { top: -1.5px; left: -1.5px; width: 2px; height: 2px; }
-.board.grouped td.edge-top.wall-left::after { top: 0; }
-.board.grouped td.edge-left.wall-top::before { left: 0; }
 /* A board with walls has an edge as thick as its walls. */
 .board.walled td.edge-top { border-top-width: 4px; }
 .board.walled td.edge-bottom { border-bottom-width: 4px; }
