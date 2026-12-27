@@ -71,6 +71,7 @@ ratings **(new ratings)**.
 - Sudoku: `hint` names the row and column of a wrong mark.
 - Puzzle IDs: errors point at the right character when an alias is used.
 - JSON: `params` with a line break are rejected.
+- Aquarium and chocona: IDs of one-column boards can be read back.
 - Hitori, fillomino and nurikabe: one-column grids with two-digit numbers can
   be read back.
 - Web app: changing a solved puzzle makes it unfinished again.
