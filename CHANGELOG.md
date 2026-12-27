@@ -65,6 +65,16 @@ ratings **(new ratings)**.
 - Kakuro: `hint` no longer reports the puzzle as unrated when the only empty
   cell has one candidate shared by its two runs. It gives an Easy `single`
   step, as `hint_steps` does.
+- CLI: `hint` shows the value of a cell with one candidate.
+- CLI: `--help` and usage errors work after a genre name.
+- Sudoku, skyscrapers and fillomino: `hint` works on an empty 1x1 grid.
+- Puzzle IDs: errors point at the right character when an alias is used.
+- JSON: `params` with a line break are rejected.
+- Hitori, fillomino and nurikabe: one-column grids with two-digit numbers can
+  be read back.
+- Web app: changing a solved puzzle makes it unfinished again.
+- Web app: two tabs with the same puzzle keep the newest marks.
+- Web app: small fixes to dialogs, the solver page and nurikabe's Check.
 
 ## [0.5.0] - 2026-11-13
 
