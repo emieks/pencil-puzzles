@@ -24,6 +24,7 @@ fn all_formats_round_trip_with_letters_numbers_and_metadata() {
         "genre: aquarium\nrows: 1 2\ncols: 2 1\nregions:\nab\naa".to_string(),
         "genre: aquarium\nsource: project\nlicense: MIT\nrows: 1 2\ncols: 2 1\nregions:\nab\naa\nsolution:\n#-\n##".into(),
         "genre: aquarium\nrows: 0\ncols: 0\nregions:\na".into(),
+        "genre: aquarium\nrows: 0 1 1 0 0 1\ncols: 3\nregions:\na\nb\nb\nc\nc\nd".into(),
         single_cells(),
     ] {
         let r = parse_records(&text).unwrap().remove(0);
