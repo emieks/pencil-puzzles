@@ -11,12 +11,55 @@ ratings **(new ratings)**.
 
 - Skyscrapers (also called towers).
 - Rust: `Place::Clue`, `Side` and `View::top_left_clues`.
+- Web app: hints that show where to look, explain the deduction and fill in
+  the result.
+- Web app: a Continue list of unfinished puzzles on the overview, and a panel
+  with the time and the best time when a puzzle is solved.
+- Web app: digit first entry, and Fill notes for sudoku, skyscrapers and
+  kakuro.
+- Rust: `HintStep` and `human::steps_to_mark`.
+
+### Changed
+
+- Web app: on phones the controls stay at the bottom of the screen, and the
+  size, level and New puzzle are behind one button.
+- Web app: New puzzle starts at once and offers a way back to the last puzzle.
+- Web app: the overview says what a player does in each game and lists easy
+  games to learn first.
+- Web app: the player and solver have the board and one column of controls
+  beside it, centered and laid out the same for every game. The rules open in
+  a window, and rarely used tools are under More.
+- Web app: the rules open the first time a game is played.
+- Web app: pausing blurs the grid and shows a play button over it.
+- Web app: on phones the list of games slides in from the side.
+- Web app: Check marks only the cells in each broken rule and says which rule
+  is broken.
+- Web app: finished clues are dimmed in aquarium, chocona, kakurasu, kakuro and
+  nurikabe. Kakurasu shows what the selected cell's row and column still need,
+  and fillomino the size of the selected group.
+- Web app: fillomino has lines between groups.
+- Web app: aquarium and chocona can be played with the keyboard.
+- Web app: dragging marks only cells like the first one, so other marks stay.
+- Web app: on phones the marks and buttons stay on screen while a hint is open.
+- Web app: hints for skyscrapers highlight the clues, and Fill notes uses them.
+- Web app: a simple chocona hint covers one region or rectangle at a time.
+- Binairo: a 0 the player enters is shown as a 0. It was a dot.
+- Web app: dragging between hashi islands shows where the bridge goes.
+- Rust: `Genre` has a new required method, `hint_steps`.
 
 ### Fixed
 
 - Web app: Check no longer marks unmarked cells, and its marks stay while
   editing.
 - Web app: visual glitches on boards.
+- Web app: arrow keys pass over blocks in kakuro, and 0 enters 0 in binairo.
+- Web app: large boards fit on phones.
+- Web app: New puzzle tries again when a large puzzle takes too much work.
+- Sudoku: `Genre::supports` and `generate` turn down levels above easy at 4x4,
+  where every puzzle is easy.
+- Web app: undoing Show solution starts the clock again.
+- Web app: dragging between hashi islands on a touch screen no longer scrolls
+  the page.
 - Hashi: checking a partial answer reports R3 when a group of islands is
   closed off, such as when every island in it has its bridges.
 
