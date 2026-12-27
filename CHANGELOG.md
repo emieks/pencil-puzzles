@@ -67,6 +67,7 @@ ratings **(new ratings)**.
 - CLI: `hint` shows the value of a cell with one candidate.
 - CLI: `--help` and usage errors work after a genre name.
 - Sudoku, skyscrapers and fillomino: `hint` works on an empty 1x1 grid.
+- Sudoku: `hint` names the row and column of a wrong mark.
 - Puzzle IDs: errors point at the right character when an alias is used.
 - JSON: `params` with a line break are rejected.
 - Hitori, fillomino and nurikabe: one-column grids with two-digit numbers can
