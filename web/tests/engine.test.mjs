@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import init,{request} from '../dist/wasm/pencil_puzzles_web.js';
+import {entersNumbers} from '../src/model.js';
 await init({module_or_path:await readFile(new URL('../dist/wasm/pencil_puzzles_web_bg.wasm',import.meta.url))});
 const call=data=>JSON.parse(request(JSON.stringify(data)));
 test('compiled browser engine solves and checks every registered game',()=>{
@@ -168,4 +169,18 @@ test('Chocona regions and numbers are entered per cell',()=>{
   assert.ok(bent.violations.some(v=>v.rule===2));
   assert.deepEqual(call({operation:'levels',genre,params:'3x3'}).value,['easy','medium','hard']);
   assert.equal(call({operation:'compose',genre,shape:'2x3',values:['a3','a','b','b','c1','c']}).ok,false);
+});
+test('number games are told from shading games on every size',()=>{
+  const numbers=genre=>['fillomino','kakuro','skyscrapers','sudoku'].includes(genre);
+  for(const game of call({operation:'list'}).value){
+    const genre=game.metadata.id;
+    const {view}=call({operation:'generate',genre,params:game.params,difficulty:'easy',seed:'1'}).value;
+    assert.equal(entersNumbers(view),numbers(genre),genre);
+  }
+  // The smallest boards have as many marks as a shading game, or fewer.
+  for(const [genre,shape] of [['skyscrapers','2x2'],['fillomino','1x2'],['fillomino','1x1'],['binairo','2x2'],['kakurasu','1x1']]){
+    const editor=call({operation:'editor',genre,shape,puzzle:null});
+    assert.equal(editor.ok,true,`${genre} ${shape}`);
+    assert.equal(entersNumbers(editor.value.view),numbers(genre),`${genre} ${shape}`);
+  }
 });

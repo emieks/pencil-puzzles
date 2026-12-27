@@ -76,6 +76,8 @@ ratings **(new ratings)**.
   be read back.
 - Web app: changing a solved puzzle makes it unfinished again.
 - Web app: two tabs with the same puzzle keep the newest marks.
+- Web app: 2x2 skyscrapers and fillomino boards of one or two cells have the
+  keypad and notes of the other number games.
 - Web app: small fixes to dialogs, the solver page and nurikabe's Check.
 
 ## [0.5.0] - 2026-11-13
