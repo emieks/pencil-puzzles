@@ -59,6 +59,8 @@ export function remember(list, id, limit) {
   const next = [id, ...(Array.isArray(list) ? list : []).filter(x => x !== id && typeof x === 'string')];
   return {list: next.slice(0, limit), dropped: next.slice(limit)};
 }
+/** Whether players enter numbers instead of shading: there are marks besides the empty one and none is shaded. Binairo's 1 is a shaded mark, and Hashi has only the empty mark. */
+export function entersNumbers(view){return view.marks.length>1&&!view.marks.some(m=>m.shaded);}
 /** The cells of the run through `index` in direction (dr, dc), up to the nearest blocks. */
 export function run(view,index,dr,dc){
   const cells=[index],r0=Math.floor(index/view.cols),c0=index%view.cols;

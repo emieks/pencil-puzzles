@@ -1,4 +1,4 @@
-import {route,pageMeta,History,toggleNote,removeNote,formatTime,combinations,remember,run,clueBlock,peerCells,fillNotes,unfinished} from './model.js';
+import {route,pageMeta,History,toggleNote,removeNote,formatTime,combinations,remember,run,clueBlock,peerCells,fillNotes,unfinished,entersNumbers} from './model.js';
 import {hintPages,GOALS} from './hints.js';
 import {brokenRules,finishedClues,remaining,choconaStep} from './rules.js';
 const $ = (selector,root=document) => root.querySelector(selector);
@@ -58,11 +58,12 @@ function errorMessage(error){return /budget/i.test(error.message)?'This puzzle n
 /** How selecting a cell highlights others, read from the view: boards with blocks (Kakuro) use runs, digit boards with regions (Sudoku) use rows, columns and regions, boards whose editable cells have labels (Hitori) use rows and columns, other number boards (Fillomino) use the connected group of equal numbers. */
 function highlightMode(view){
   if(view.cells.some(c=>c.block))return 'runs';
-  if(view.marks.length>3&&view.cells.some(c=>c.region!==null&&c.region!==undefined))return 'regions';
+  const numbers=entersNumbers(view);
+  if(numbers&&view.cells.some(c=>c.region!==null&&c.region!==undefined))return 'regions';
   if(view.cells.some(c=>c.label&&c.editable))return 'lines';
   // Digits with clues on every side (Skyscrapers) hold each digit once per row and column, as Sudoku does.
-  if(view.top_left_clues&&view.marks.length>3)return 'regions';
-  return view.marks.length>3?'group':'none';
+  if(view.top_left_clues&&numbers)return 'regions';
+  return numbers?'group':'none';
 }
 /** Whether the board has walls between regions, as Aquarium has. Such a board shows its selected cell only while it is played with the keyboard. */
 const hasWalls=view=>{const region=i=>view.cells[i].region??null;return highlightMode(view)!=='regions'&&view.cells.some((c,i)=>(i%view.cols>0&&region(i)!==region(i-1))||(i>=view.cols&&region(i)!==region(i-view.cols)));};
@@ -599,7 +600,7 @@ function player(game){
   function accept(value,{push=false}={}){
     const active=document.activeElement,focus=!active||active===document.body||active.matches('#new-game,#load,#board *');
     pauseClock();if(current)persist();
-    checkSeq++;broken=null;tip=null;pen=null;hints=0;seen=false;drawn=null;$('#finish').hidden=true;current=value;entry=value.view.marks.length>3;mode=highlightMode(value.view);drag=null;linkDrag=null;ends=linkEnds(value.view);solution=null;tool=null;paused=false;
+    checkSeq++;broken=null;tip=null;pen=null;hints=0;seen=false;drawn=null;$('#finish').hidden=true;current=value;entry=entersNumbers(value.view);mode=highlightMode(value.view);drag=null;linkDrag=null;ends=linkEnds(value.view);solution=null;tool=null;paused=false;
     boardBox.classList.remove('paused');boardBox.parentElement.classList.remove('open');boardBox.inert=false;
     const items=[...value.view.cells,...(value.view.links||[])],cells=value.view.cells.length;
     const initial=items.map(c=>c.value);const allowed=new Set(value.view.marks.map(m=>m.value)),allowedLinks=new Set((value.view.link_marks||[]).map(m=>m.value));
