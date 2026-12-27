@@ -1,6 +1,6 @@
 //! Seeded clue removal with exact ratings and proven uniqueness (G2-G5).
 
-use crate::{Answer, Budget, BudgetExceeded, Difficulty, Params, Puzzle, Rating};
+use crate::{Answer, Budget, BudgetExceeded, Difficulty, Params, Puzzle, Rating, Shape};
 use pencil_puzzles_core::SplitMix64;
 use pencil_puzzles_core::search::{Construct, Move, Outcome, SearchError, search};
 use std::{error::Error, fmt};
@@ -259,6 +259,19 @@ impl Construct for Digger {
     }
 }
 
+/// Why `generate` turns down a level at a shape, if it does.
+pub(crate) fn unsupported(shape: Shape, difficulty: Option<Difficulty>) -> Option<&'static str> {
+    match difficulty {
+        Some(Difficulty::Extreme) => Some(
+            "Extreme Sudoku generation is unavailable: no Extreme human technique profile is supported",
+        ),
+        Some(Difficulty::Medium | Difficulty::Hard | Difficulty::Expert) if shape.size() < 9 => {
+            Some("1x1 and 4x4 Sudoku can only have Easy difficulty")
+        }
+        _ => None,
+    }
+}
+
 /// Generate with the shared search loop and certify the exact canonical
 /// level. Default and Easy-Hard puzzles have rotationally symmetric givens:
 /// clues are removed in symmetric pairs while the puzzle stays unique and
@@ -268,19 +281,8 @@ impl Construct for Digger {
 /// order, up to `ROUNDS` times before a new grid. Extreme has no supported
 /// human repertoire.
 pub fn generate(options: &GenerateOptions, budget: &Budget) -> Result<Generated, GenerateError> {
-    if options.difficulty == Some(Difficulty::Extreme) {
-        return Err(GenerateError::UnsupportedRequest(
-            "Extreme Sudoku generation is unavailable: no Extreme human technique profile is supported",
-        ));
-    }
-    if options.params.shape.size() == 1
-        && options
-            .difficulty
-            .is_some_and(|level| level != Difficulty::Easy)
-    {
-        return Err(GenerateError::UnsupportedRequest(
-            "a 1x1 Sudoku can only have Easy difficulty",
-        ));
+    if let Some(reason) = unsupported(options.params.shape, options.difficulty) {
+        return Err(GenerateError::UnsupportedRequest(reason));
     }
     let digger = Digger {
         params: options.params,

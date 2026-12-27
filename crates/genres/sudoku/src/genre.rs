@@ -81,6 +81,9 @@ impl Genre for Sudoku {
     fn rate_with_steps(puzzle: &Puzzle, budget: &Budget) -> Result<(Rating, Vec<Step>), RateError> {
         rate_with_steps(puzzle, budget)
     }
+    fn supports(params: &Params, difficulty: Option<Difficulty>) -> bool {
+        crate::generate::unsupported(params.shape, difficulty).is_none()
+    }
     fn generate(
         params: &Params,
         difficulty: Option<Difficulty>,

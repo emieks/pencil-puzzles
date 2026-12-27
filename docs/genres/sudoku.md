@@ -92,6 +92,8 @@ then score) and removal starts over in a new order, up to 8 rounds before a
 new grid. In the result, removing any further clue (or pair, below expert)
 would change the level or the number of solutions.
 
+1x1 and 4x4 grids are always easy.
+
 ## Formats
 
 ```text
