@@ -236,6 +236,8 @@ class PackageTests(unittest.TestCase):
             pp.solve(pp.Puzzle.from_id("sudoku:4x4:11.............."))
         with self.assertRaises(pp.ParseError):
             pp.Puzzle.from_id("sudoku:4x4:not-a-grid")
+        with self.assertRaisesRegex(pp.ParseError, "character 20:"):
+            pp.Puzzle.from_id("number-place:4x4:12x4............")
 
     def test_precancelled_and_live_cancellation(self):
         token = pp.CancellationToken()

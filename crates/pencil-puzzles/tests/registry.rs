@@ -249,3 +249,31 @@ fn sudoku_aliases_and_mixed_text_use_genre_limits() {
         assert!(read(&source).err().unwrap().to_string().contains("line 15"));
     }
 }
+#[cfg(feature = "sudoku")]
+#[test]
+fn id_errors_with_an_alias_point_into_the_given_id() {
+    for (id, position) in [
+        ("sudoku:4x4:12x4............", 14),
+        ("number-place:4x4:12x4............", 20),
+        ("number-place:4y4:1", 15),
+        ("number-place:4x4:1 2", 19),
+    ] {
+        let error = read(id).err().unwrap();
+        let error = error.downcast_ref::<ParseError>().unwrap();
+        assert_eq!(error.position(), Position::Char(position), "{id}: {error}");
+    }
+}
+#[cfg(all(feature = "serde", feature = "sudoku"))]
+#[test]
+fn json_params_cannot_add_lines_to_the_text() {
+    let genre = find("sudoku").unwrap();
+    let mut value = serde_json::json!({
+        "genre": "sudoku", "puzzle": {"grid": ["1"]}, "params": "1x1"
+    });
+    genre.read_json(value.clone()).unwrap();
+    for params in ["1x1\nseed: 5", "1x1\r\ntitle: x", "1x1\n"] {
+        value["params"] = params.into();
+        let error = genre.read_json(value.clone()).err().unwrap().to_string();
+        assert!(error.contains("params"), "{error}");
+    }
+}

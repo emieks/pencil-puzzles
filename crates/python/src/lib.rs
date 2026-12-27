@@ -364,6 +364,8 @@ fn from_id(id: &str) -> PyResult<NativePuzzle> {
     let name = id.split(':').next().unwrap_or_default();
     let genre = pencil_puzzles::find(name)
         .ok_or_else(|| Failure::new("unsupported", "unknown genre").py())?;
+    // With an alias, positions in errors count from the start of the given ID.
+    genre.read_id(id).map_err(|e| error(e.as_ref()).py())?;
     let canonical = format!(
         "{}:{}",
         genre.metadata().id,

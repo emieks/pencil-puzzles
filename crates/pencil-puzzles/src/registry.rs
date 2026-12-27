@@ -1,6 +1,7 @@
 //! Object-safe text and JSON adaptation for the typed Genre interface (I1/I2).
 use pencil_puzzles_core::{
-    Budget, Difficulty, Hint, HintStep, Metadata, ParseError, Rating, Solutions, Violation,
+    Budget, Difficulty, Hint, HintStep, Metadata, ParseError, Position, Rating, Solutions,
+    Violation,
     text::{self, Document},
 };
 use std::error::Error;
@@ -234,6 +235,9 @@ mod typed {
             if envelope.genre != m.id && !m.aliases.contains(&envelope.genre.as_str()) {
                 return Err(ParseError::new("the envelope names a different genre").into());
             }
+            if envelope.params.iter().any(|p| p.contains(['\n', '\r'])) {
+                return Err(ParseError::new("params must be one line").into());
+            }
             let mut record = Record::new(envelope.puzzle);
             record.solution = envelope.solution;
             record.shared.seed = envelope.seed.map(|s| s.parse::<u64>()).transpose()?;
@@ -281,7 +285,14 @@ mod typed {
                 return Err(ParseError::at_char(1, "the ID names a different genre").into());
             }
             let canonical = pencil_puzzles_core::id::join(G::metadata().id, shape, description);
-            Ok(G::write_record(&Record::new(G::from_id(&canonical)?)))
+            let puzzle = G::from_id(&canonical).map_err(|e| match e.position() {
+                // Positions count from the start of the ID as given.
+                Position::Char(n) if n > G::metadata().id.len() => {
+                    ParseError::at_char(n - G::metadata().id.len() + name.len(), e.message())
+                }
+                _ => e,
+            })?;
+            Ok(G::write_record(&Record::new(puzzle)))
         }
         fn id(&self, text: &str) -> Result<String, RegistryError> {
             Ok(G::id(&one::<G>(text)?.puzzle))
