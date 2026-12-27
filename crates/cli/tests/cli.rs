@@ -280,3 +280,37 @@ fn completions_print_a_bash_script() {
     assert!(!script.is_empty());
     assert!(script.contains("generate"));
 }
+
+#[test]
+fn a_hint_for_a_cell_with_one_value_shows_it() {
+    let o = run(&["hint", "--id", "sudoku:1x1:."], "");
+    success(&o);
+    assert_eq!(
+        stdout(&o).trim_end(),
+        "sudoku:1x1:.\nnaked_single (easy)\nRow 1, column 1 is 1."
+    );
+}
+
+#[test]
+fn genre_subcommands_report_usage_like_the_main_commands() {
+    for args in [
+        &["solve", "--nope"][..],
+        &["sudoku", "solve", "--nope"],
+        &["sudoku", "generate", "--count", "0"],
+        &["sudoku", "nope"],
+        &["sudoku"],
+    ] {
+        let o = run(args, "");
+        assert_eq!(o.status.code(), Some(2), "{args:?}");
+        let text = String::from_utf8_lossy(&o.stderr).into_owned();
+        assert!(!text.contains("error: error:"), "{text}");
+        assert!(text.contains("try '--help'"), "{text}");
+    }
+    for flag in ["--help", "-h"] {
+        let o = run(&["number-place", flag], "");
+        success(&o);
+        assert!(stdout(&o).contains("Usage: pencil-puzzles number-place"));
+        assert!(stdout(&o).contains("generate"));
+        assert!(!stdout(&o).contains("completions"));
+    }
+}

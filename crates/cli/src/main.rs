@@ -158,6 +158,7 @@ fn print_all(outputs: Vec<String>, format: Format) -> Result<()> {
     }
     Ok(())
 }
+const GENRE_COMMANDS: [&str; 5] = ["generate", "solve", "rate", "check", "hint"];
 fn run(cli: Cli, selected: Option<&str>) -> Result<bool> {
     match cli.command {
         Command::Genre(args) => {
@@ -167,12 +168,14 @@ fn run(cli: Cli, selected: Option<&str>) -> Result<bool> {
             let genre = find(name).ok_or_else(|| {
                 anyhow!("unknown genre {name:?}; run list to see available genres")
             })?;
-            let (operation, rest) = rest.split_first().ok_or_else(|| {
-                anyhow!("expected generate, solve, rate, check or hint after {name}")
-            })?;
-            if !["generate", "solve", "rate", "check", "hint"].contains(&operation.as_str()) {
-                bail!("unknown command {operation:?}");
-            }
+            let Some((operation, rest)) = rest
+                .split_first()
+                .filter(|(operation, _)| GENRE_COMMANDS.contains(&operation.as_str()))
+            else {
+                // Prints help, or a usage error with exit code 2.
+                genre_command(name).get_matches_from([name].into_iter().chain(rest));
+                bail!("expected a command after {name}");
+            };
             let mut args = vec!["pencil-puzzles".to_string(), operation.clone()];
             if operation == "generate" {
                 args.push(name.clone());
@@ -180,17 +183,7 @@ fn run(cli: Cli, selected: Option<&str>) -> Result<bool> {
             args.extend_from_slice(rest);
             let cli = match Cli::try_parse_from(args) {
                 Ok(cli) => cli,
-                Err(error)
-                    if matches!(
-                        error.kind(),
-                        clap::error::ErrorKind::DisplayHelp
-                            | clap::error::ErrorKind::DisplayVersion
-                    ) =>
-                {
-                    error.print()?;
-                    return Ok(true);
-                }
-                Err(error) => return Err(error.into()),
+                Err(error) => error.exit(),
             };
             return run(cli, Some(genre.metadata().id));
         }
@@ -405,6 +398,22 @@ fn run(cli: Cli, selected: Option<&str>) -> Result<bool> {
     }
     Ok(true)
 }
+/// The commands that work under a genre id, for its help.
+fn genre_command(name: &str) -> clap::Command {
+    let cli = Cli::command();
+    clap::Command::new("pencil-puzzles")
+        .bin_name(format!("pencil-puzzles {name}"))
+        .about(format!(
+            "Generate, solve, rate, check and hint {name} puzzles."
+        ))
+        .disable_help_subcommand(true)
+        .subcommand_required(true)
+        .subcommands(
+            cli.get_subcommands()
+                .filter(|c| GENRE_COMMANDS.contains(&c.get_name()))
+                .cloned(),
+        )
+}
 fn hint_text(hint: &pencil_puzzles::Hint) -> String {
     use pencil_puzzles::Hint;
     match hint {
@@ -417,6 +426,16 @@ fn hint_text(hint: &pencil_puzzles::Hint) -> String {
 Remove {} from {}.",
                     removed.value, removed.place
                 ));
+            }
+            // A step that removes nothing shows a cell's only value.
+            if step.removed.is_empty() {
+                for fact in step.proof.iter().flat_map(|proof| &proof.facts) {
+                    if let [value] = fact.candidates.as_slice() {
+                        let place = fact.place.to_string();
+                        let (first, rest) = place.split_at(1);
+                        text.push_str(&format!("\n{}{rest} is {value}.", first.to_uppercase()));
+                    }
+                }
             }
             text
         }
