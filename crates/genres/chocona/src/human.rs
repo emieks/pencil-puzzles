@@ -423,7 +423,7 @@ fn combinations(c: &Candidates<'_, Grid>) -> Result<Vec<HumanStep>, BudgetExceed
             continue;
         };
         let (n, k) = (u64::from(open), u64::from(need));
-        if k == 0 || k >= n || choose(n, k, MAX_SUBSETS) > MAX_SUBSETS {
+        if k == 0 || k >= n || n >= 128 || choose(n, k, MAX_SUBSETS) > MAX_SUBSETS {
             continue;
         }
         let open: Vec<usize> = (g.cells[t].iter().copied())
@@ -433,13 +433,13 @@ fn combinations(c: &Candidates<'_, Grid>) -> Result<Vec<HumanStep>, BudgetExceed
         // The rows whose 2x2 blocks touch the region's open cells.
         let (first, last) = (open[0] / g.cols, open[open.len() - 1] / g.cols);
         let (top, bottom) = (first.saturating_sub(1), (last + 1).min(g.rows - 1));
-        let mut every = u64::MAX;
-        let mut some = 0u64;
+        let mut every = u128::MAX;
+        let mut some = 0u128;
         let mut ways = 0;
         // Subsets of `k` open cells in increasing order, as bit sets over
         // `open`, by Gosper's hack.
-        let mut subset: u64 = (1 << k) - 1;
-        while subset < 1 << n {
+        let mut subset: u128 = (1u128 << k) - 1;
+        while subset < 1u128 << n {
             c.charge()?;
             let mut trial = Bits {
                 shaded: bits.shaded,

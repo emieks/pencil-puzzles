@@ -197,3 +197,21 @@ fn view_and_editor_show_regions_and_numbers() {
         "+-+-+-+\n|#  | |\n+ +-+-+\n| |   |\n+-+-+-+"
     );
 }
+
+#[test]
+fn wide_regions_do_not_overflow_combination_masks() {
+    // A region with 65 open cells used to overflow when shifting a u64.
+    let cases = [
+        "regions:\naaaaaaaa\naaaaaaaa\naaaaaaaa\naaaaaaaa\naaaaaaaa\naaaaaaaa\naaaaaaaa\naaaaaaaa\nabbbbbbb\nclues: 64 0",
+        "regions:\naaaaaaaaa\naaaaaaaaa\naaaaaaaaa\naaaaaaaaa\naaaaaaaaa\naaaaaaaaa\naaaaaaaaa\nabbbbbbbb\nclues: 63 0",
+    ];
+    for text in cases {
+        let puzzle: Puzzle = text.parse().unwrap();
+        let budget = Budget::unlimited();
+        let Solutions::Unique(solution) = solve(&puzzle, &budget).unwrap() else {
+            panic!("expected a unique solution");
+        };
+        let _ = rate(&puzzle, &budget);
+        let _ = hint(&puzzle, &Answer::new(solution.shape()), &budget);
+    }
+}

@@ -64,6 +64,7 @@ ratings **(new ratings)**.
 - Kakuro: `hint` no longer reports the puzzle as unrated when the only empty
   cell has one candidate shared by its two runs. It gives an Easy `single`
   step, as `hint_steps` does.
+- Chocona: `rate` and `hint` work when a region has 64 or more open cells.
 - CLI: `hint` shows the value of a cell with one candidate.
 - CLI: `--help` and usage errors work after a genre name.
 - Sudoku, skyscrapers and fillomino: `hint` works on an empty 1x1 grid.
