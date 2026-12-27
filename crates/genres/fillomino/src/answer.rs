@@ -96,6 +96,17 @@ pub struct Answer {
     marks: Vec<Mark>,
 }
 
+/// Whether rows without spaces are one column of whole numbers, such as `9`
+/// and `10`. Ten rows of `10` are one column too: ten 1s in two columns
+/// would break R1.
+fn one_column<S: AsRef<str>>(rows: &[S]) -> bool {
+    rows.iter()
+        .any(|r| r.as_ref().len() == 1 || r.as_ref() == "10")
+        && rows
+            .iter()
+            .all(|r| Mark::from_token(r.as_ref(), rows.len()).is_some())
+}
+
 impl Answer {
     /// An answer with no marks.
     pub fn new(shape: Shape) -> Self {
@@ -113,7 +124,7 @@ impl Answer {
                 format!("an answer needs 1 to {MAX_SIZE} rows"),
             ));
         }
-        let spaced = rows.iter().any(|r| r.as_ref().contains(' '));
+        let spaced = rows.iter().any(|r| r.as_ref().contains(' ')) || one_column(rows);
         let first = tokens(rows[0].as_ref(), spaced, MAX_SIZE);
         let shape = Shape::new(rows.len(), first.len()).map_err(|e| e.or_at_line(1))?;
         let mut marks = Vec::with_capacity(shape.cells());

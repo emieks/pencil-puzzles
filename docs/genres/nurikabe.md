@@ -113,8 +113,9 @@ grid:
 ```
 
 Rows have one character per cell; if any clue has two digits, every row
-uses space-separated tokens. `.` means no clue. IDs use comma-separated
-row-major tokens, such as `nurikabe:3x3:1,.,1,.,.,.,1,.,1`. JSON:
+uses space-separated tokens. In a grid of one column, each row is one token.
+`.` means no clue. IDs use comma-separated row-major tokens, such as
+`nurikabe:3x3:1,.,1,.,.,.,1,.,1`. JSON:
 
 ```json
 {"genre":"nurikabe","puzzle":{"grid":["1.1","...","1.1"]}}

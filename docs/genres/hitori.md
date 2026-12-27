@@ -120,7 +120,9 @@ grid:
 ```
 
 Rows have one digit per cell. If any number has two digits, every row uses
-space-separated numbers. JSON:
+space-separated numbers. In a grid of one column, each row is one number;
+without a one-digit row or a `10`, two-digit rows are read as two columns.
+JSON:
 
 ```json
 {"genre":"hitori","puzzle":{"grid":["3222","1342","4113","1133"]}}

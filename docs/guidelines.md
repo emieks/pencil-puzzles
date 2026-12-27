@@ -117,7 +117,8 @@ All genres share these, so tools can read any genre's files.
 - **F4. Grid blocks.** A line `key:` with nothing after the colon starts a
   grid block: each following line is a row, up to the next blank line, line
   containing `:`, or end of file. One character per cell or, when any cell
-  needs more, cells separated by single spaces.
+  needs more, cells separated by single spaces. In a grid of one column, each
+  row is one cell.
 - **F5. Cell characters.** `.` no clue or not marked; `#` shaded; `-` marked
   unshaded; `0`-`9` a number; `?` a clue without a number; `a`-`z`, `A`-`Z` a
   region label.

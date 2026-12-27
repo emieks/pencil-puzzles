@@ -21,6 +21,15 @@ pub struct Puzzle {
     clues: Vec<u32>,
 }
 
+/// Whether rows without spaces are one column of whole numbers, such as `9`
+/// and `10`. Rows of two characters are two columns unless one of them is
+/// `10`, since `0` is not a clue.
+fn one_column<S: AsRef<str>>(rows: &[S]) -> bool {
+    rows.iter()
+        .any(|r| r.as_ref().len() == 1 || r.as_ref() == "10")
+        && rows.iter().all(|r| clue(r.as_ref(), rows.len()).is_ok())
+}
+
 impl Puzzle {
     /// A puzzle from row-major clues, each 0 (no clue) or from 1 to the
     /// number of cells. Contradictory clues are accepted; such a puzzle has
@@ -43,7 +52,7 @@ impl Puzzle {
                 format!("Fillomino needs 1 to {MAX_SIZE} rows"),
             ));
         }
-        let spaced = rows.iter().any(|r| r.as_ref().contains(' '));
+        let spaced = rows.iter().any(|r| r.as_ref().contains(' ')) || one_column(rows);
         let first = tokens(rows[0].as_ref(), spaced, MAX_SIZE);
         let shape = Shape::new(rows.len(), first.len()).map_err(|e| e.or_at_line(1))?;
         let mut clues = Vec::with_capacity(shape.cells());

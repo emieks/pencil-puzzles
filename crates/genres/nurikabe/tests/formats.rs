@@ -89,3 +89,27 @@ fn ten_thousand_mutations_do_not_panic() {
         }
     }
 }
+
+#[test]
+fn one_column_grids_with_two_digit_numbers_round_trip() {
+    for source in [
+        "nurikabe:10x1:10,.,.,.,.,.,.,.,.,.",
+        "nurikabe:10x1:1,.,10,.,.,.,.,.,.,2",
+    ] {
+        let p = Puzzle::from_id(source).unwrap();
+        assert_eq!(p.shape().cols(), 1);
+        let text = write_record(&Record::new(p.clone()));
+        let read = parse_records(&text).unwrap().remove(0);
+        assert_eq!(read.puzzle, p, "{text}");
+        assert_eq!(read.puzzle.id(), source);
+        #[cfg(feature = "serde")]
+        assert_eq!(
+            serde_json::from_str::<Puzzle>(&serde_json::to_string(&p).unwrap()).unwrap(),
+            p
+        );
+    }
+    // Two columns stay two columns, and uneven rows stay an error.
+    let two = Puzzle::from_rows(&["1."; 10]).unwrap();
+    assert_eq!(two.shape().cols(), 2);
+    assert!(Puzzle::from_rows(&["12", "1"]).is_err());
+}

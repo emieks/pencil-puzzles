@@ -13,6 +13,15 @@ pub struct Puzzle {
     shape: Shape,
     clues: Vec<u32>,
 }
+/// Whether rows without spaces are one column of whole numbers, such as `9`
+/// and `10`. Rows of two characters are two columns unless one of them is
+/// `10`, since `0` is not a clue.
+fn one_column<S: AsRef<str>>(rows: &[S]) -> bool {
+    rows.iter()
+        .any(|r| r.as_ref().len() == 1 || r.as_ref() == "10")
+        && rows.iter().all(|r| number(r.as_ref(), rows.len()).is_ok())
+}
+
 impl Puzzle {
     /// Validate dimensions and clue ranges, without solving contradictory clues.
     pub fn new(shape: Shape, clues: Vec<u32>) -> Result<Self, ParseError> {
@@ -26,9 +35,12 @@ impl Puzzle {
     /// Read compact rows, or single-space-separated tokens for multi-digit clues.
     pub fn from_rows<S: AsRef<str>>(rows: &[S]) -> Result<Self, ParseError> {
         if rows.is_empty() || rows.len() > MAX_SIZE {
-            return Err(ParseError::at_line(1, "Nurikabe needs 1 to 8 rows"));
+            return Err(ParseError::at_line(
+                1,
+                format!("Nurikabe needs 1 to {MAX_SIZE} rows"),
+            ));
         }
-        let spaced = rows.iter().any(|r| r.as_ref().contains(' '));
+        let spaced = rows.iter().any(|r| r.as_ref().contains(' ')) || one_column(rows);
         let split = |s: &str| -> Vec<String> {
             if spaced {
                 s.split(' ').take(MAX_SIZE + 1).map(str::to_owned).collect()

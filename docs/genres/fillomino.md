@@ -119,7 +119,8 @@ grid:
 ```
 
 Rows have one character per cell, `.` for no clue. If any clue has two
-digits, every row uses space-separated tokens. JSON:
+digits, every row uses space-separated tokens. In a grid of one column, each
+row is one token. JSON:
 
 ```json
 {"genre":"fillomino","puzzle":{"grid":[".2.",".23","4.."]}}
@@ -131,10 +132,11 @@ cells without clues (`a` is one cell, `z` is 26), such as
 `fillomino:3x3:a2b234b`.
 
 Answers use `.` for unmarked, `0` for a cell left empty, and numbers,
-spaced like the grid when any number has two digits. Finishing turns
-unmarked cells into empty ones, which breaks R2. Printed cells left out of
-an answer count as their clue. Violations carry `number` and `cells` (the
-group's size) for R1, nothing for R2, and `clue` for R3.
+spaced like the grid when any number has two digits. Ten rows of `10` are
+read as one column. Finishing turns unmarked cells into empty ones, which
+breaks R2. Printed cells left out of an answer count as their clue. Violations
+carry `number` and `cells` (the group's size) for R1, nothing for R2, and
+`clue` for R3.
 
 ## Performance
 

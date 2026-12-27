@@ -34,6 +34,17 @@ fn tokens(row: &str, spaced: bool) -> Vec<String> {
     }
 }
 
+/// Whether rows without spaces are one column of whole numbers, such as `9`
+/// and `10`. Rows of two characters are two columns unless one of them is
+/// `10`, since `0` is not a number.
+fn one_column<S: AsRef<str>>(rows: &[S]) -> bool {
+    rows.iter()
+        .any(|r| r.as_ref().len() == 1 || r.as_ref() == "10")
+        && rows
+            .iter()
+            .all(|r| number(r.as_ref(), rows.len() as u32).is_ok())
+}
+
 impl Puzzle {
     /// A puzzle from row-major numbers, each from 1 to the larger of the
     /// shape's two sizes.
@@ -49,7 +60,7 @@ impl Puzzle {
     }
 
     /// Read rows of one digit per cell, or of space-separated numbers when a
-    /// number has two digits.
+    /// number has two digits. In a grid of one column, each row is a number.
     pub fn from_rows<S: AsRef<str>>(rows: &[S]) -> Result<Self, ParseError> {
         if rows.is_empty() || rows.len() > MAX_SIZE {
             return Err(ParseError::at_line(
@@ -57,7 +68,7 @@ impl Puzzle {
                 format!("Hitori needs 1 to {MAX_SIZE} rows"),
             ));
         }
-        let spaced = rows.iter().any(|r| r.as_ref().contains(' '));
+        let spaced = rows.iter().any(|r| r.as_ref().contains(' ')) || one_column(rows);
         let first = tokens(rows[0].as_ref(), spaced);
         let shape = Shape::new(rows.len(), first.len()).map_err(|e| e.or_at_line(1))?;
         let mut numbers = Vec::with_capacity(shape.cells());

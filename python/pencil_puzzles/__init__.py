@@ -184,13 +184,13 @@ class Solution:
         return (len(self.cells), len(self.cells[0]) if self.cells else 0)
 
     @classmethod
-    def _read(cls, genre: str, rows: list[str]) -> Solution:
+    def _read(cls, genre: str, rows: list[str], shape: tuple[int, ...]) -> Solution:
         if genre in ("sudoku", "skyscrapers"):
             cells = tuple(tuple(int(c) if c.isdigit() else 0 for c in row) for row in rows)
         elif genre == "fillomino":
-            cells = tuple(tuple(0 if t == "." else int(t) for t in _tokens(rows, row)) for row in rows)
+            cells = tuple(tuple(0 if t == "." else int(t) for t in _tokens(rows, row, shape[1])) for row in rows)
         elif genre == "hashi":
-            cells = tuple(tuple(_tokens(rows, row)) for row in rows)
+            cells = tuple(tuple(_tokens(rows, row, shape[1])) for row in rows)
         elif genre == "kakuro":
             cells = tuple(tuple(None if c == "#" else 0 if c == "." else int(c) for c in row)
                           for row in rows)
@@ -364,9 +364,10 @@ class SkyscrapersPuzzle(Puzzle):
     clues: SkyscrapersClues
 
 
-def _tokens(rows: list[str], row: str) -> list[str]:
-    """A grid row's cells: space-separated when any row of the grid has a space."""
-    return row.split(" ") if any(" " in r for r in rows) else list(row)
+def _tokens(rows: list[str], row: str, cols: int) -> list[str]:
+    """A grid row's cells: the whole row in a grid of one column, and otherwise
+    space-separated when any row of the grid has a space."""
+    return [row] if cols == 1 else row.split(" ") if any(" " in r for r in rows) else list(row)
 
 
 def _puzzle(handle: Any) -> Puzzle:
@@ -379,12 +380,12 @@ def _puzzle(handle: Any) -> Puzzle:
         return SudokuPuzzle(*common, tuple(tuple(int(c) if c.isdigit() else 0 for c in row) for row in rows))
     if genre in ("nurikabe", "fillomino", "hashi"):
         rows = clues["grid"]
-        values = tuple(tuple(int(c) if c != "." else 0 for c in _tokens(rows, row)) for row in rows)
+        values = tuple(tuple(int(c) if c != "." else 0 for c in _tokens(rows, row, shape[1])) for row in rows)
         kind = {"nurikabe": NurikabePuzzle, "fillomino": FillominoPuzzle, "hashi": HashiPuzzle}[genre]
         return kind(*common, values)
     if genre == "hitori":
         rows = clues["grid"]
-        return HitoriPuzzle(*common, tuple(tuple(int(t) for t in _tokens(rows, row)) for row in rows))
+        return HitoriPuzzle(*common, tuple(tuple(int(t) for t in _tokens(rows, row, shape[1])) for row in rows))
     if genre == "kakuro":
         rows = clues["grid"]
 
@@ -395,20 +396,20 @@ def _puzzle(handle: Any) -> Puzzle:
                 return (0, 0)
             down, _, across = token.partition("/")
             return (int(down or 0), int(across or 0))
-        return KakuroPuzzle(*common, tuple(tuple(cell(t) for t in _tokens(rows, row)) for row in rows))
+        return KakuroPuzzle(*common, tuple(tuple(cell(t) for t in _tokens(rows, row, shape[1])) for row in rows))
     if genre == "binairo":
         rows = clues["grid"]
         return BinairoPuzzle(*common, tuple(tuple(None if c == "." else int(c) for c in row) for row in rows))
     if genre == "aquarium":
         rows = clues["regions"]
         letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-        tanks = tuple(tuple(letters.index(t) if t in letters else int(t) - 1 for t in _tokens(rows, row))
+        tanks = tuple(tuple(letters.index(t) if t in letters else int(t) - 1 for t in _tokens(rows, row, shape[1]))
                       for row in rows)
         return AquariumPuzzle(*common, AquariumClues(tuple(clues["row_clues"]), tuple(clues["col_clues"]), tanks))
     if genre == "chocona":
         rows = clues["regions"]
         letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-        regions = tuple(tuple(letters.index(t) if t in letters else int(t) - 1 for t in _tokens(rows, row))
+        regions = tuple(tuple(letters.index(t) if t in letters else int(t) - 1 for t in _tokens(rows, row, shape[1]))
                         for row in rows)
         return ChoconaPuzzle(*common, ChoconaClues(regions, tuple(clues["clues"])))
     if genre == "skyscrapers":
@@ -461,7 +462,7 @@ def generate(genre: str, shape: tuple[int, int] | None = None, *,
     handle, data = _call(_native.generate, genre, size, level.value if level else None,
                          seed, limits.attempts, limits.work, cancel or CancellationToken())
     puzzle = _puzzle(handle)
-    return Generated(puzzle, Solution._read(puzzle.genre, data["solution"]), Rating._read(data["rating"]),
+    return Generated(puzzle, Solution._read(puzzle.genre, data["solution"], puzzle.shape), Rating._read(data["rating"]),
                      seed, data["attempts"])
 
 
@@ -479,8 +480,8 @@ def solve(puzzle: Puzzle, *, limits: Limits = Limits(), cancel: CancellationToke
     result = _operate(puzzle, "solve", limits, cancel)
     if result["status"] == "multiple":
         raise MultipleSolutionsError("the puzzle has more than one solution", witnesses=tuple(
-            Solution._read(puzzle.genre, a) for a in result["witnesses"]))
-    return Solution._read(puzzle.genre, result["solution"])
+            Solution._read(puzzle.genre, a, puzzle.shape) for a in result["witnesses"]))
+    return Solution._read(puzzle.genre, result["solution"], puzzle.shape)
 
 
 def rate(puzzle: Puzzle, *, limits: Limits = Limits(), cancel: CancellationToken | None = None) -> Rating:
