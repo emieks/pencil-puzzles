@@ -62,6 +62,9 @@ ratings **(new ratings)**.
   the page.
 - Hashi: checking a partial answer reports R3 when a group of islands is
   closed off, such as when every island in it has its bridges.
+- Kakuro: `hint` no longer reports the puzzle as unrated when the only empty
+  cell has one candidate shared by its two runs. It gives an Easy `single`
+  step, as `hint_steps` does.
 
 ## [0.5.0] - 2026-11-13
 

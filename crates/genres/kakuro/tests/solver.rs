@@ -211,3 +211,25 @@ fn view_draws_blocks_and_ignores_an_answer_that_does_not_fit() {
     bad[4] = "x".into();
     assert!(Kakuro::puzzle_from_editor(p.shape(), &bad).is_err());
 }
+
+/// The only empty cell has one candidate, shared by its two runs, so no step
+/// removes anything: `hint` gives it as an Easy `single` step.
+#[test]
+fn hint_settles_a_last_cell_with_one_candidate() {
+    let puzzle = Puzzle::from_id("kakuro:3x3:DbAb/3.4.4.3").unwrap();
+    use pencil_puzzles_core::Genre;
+    let mut answer = Kakuro::empty_answer(&puzzle);
+    for (r, c, d) in [(1, 2, 3), (2, 1, 2), (2, 2, 1)] {
+        answer.set(r, c, Mark::Digit(d));
+    }
+    let budget = Budget::unlimited();
+    let Hint::Step(step) = hint(&puzzle, &answer, &budget).unwrap() else {
+        panic!("expected a step");
+    };
+    assert_eq!(step.technique, "single");
+    assert_eq!(step.level, Difficulty::Easy);
+    assert!(step.removed.is_empty());
+    let steps = hint_steps(&puzzle, &answer, &budget).unwrap();
+    assert_eq!(steps.len(), 1);
+    assert_eq!(steps[0].step, step);
+}

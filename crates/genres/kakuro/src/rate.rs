@@ -135,13 +135,30 @@ pub fn hint(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Hint, HintError> 
     // Bookkeeping alone may finish the grid. Otherwise the techniques
     // cannot continue, and a hint never reveals the solution.
     if trace.solved
-        && let Some(step) = human::public_steps(&trace, start, |i, v| literal(p, &grid, i, v))
-            .into_iter()
-            .next()
+        && let Some(step) =
+            human::public_steps(&trace, start.clone(), |i, v| literal(p, &grid, i, v))
+                .into_iter()
+                .next()
     {
         return Ok(Hint::Step(step));
     }
+    // A cell whose two runs share one digit has no step to settle it.
+    if let Some(hint) = lone_candidate(p, &grid, &start, a) {
+        return Ok(Hint::Step(hint.step));
+    }
     Err(HintError::Rating(RateError::Unrated))
+}
+
+/// The hint for an empty cell with one candidate from the start, such as a
+/// cell whose two runs share one digit: no step of a trace settles it.
+fn lone_candidate(p: &Puzzle, grid: &Grid, masks: &[u16], a: &Answer) -> Option<HintStep> {
+    let cols = p.shape().cols();
+    let k =
+        grid.whites.iter().zip(masks).position(|(&i, m)| {
+            m.count_ones() == 1 && a.get(i / cols, i % cols) == Mark::Unmarked
+        })?;
+    let digit = masks[k].trailing_zeros() as usize;
+    Some(human::only_candidate("single", literal(p, grid, k, digit)))
 }
 
 /// The steps from a player's marks to the next value they can mark. Empty
@@ -159,19 +176,10 @@ pub fn hint_steps(p: &Puzzle, a: &Answer, budget: &Budget) -> Result<Vec<HintSte
     );
     if steps.is_empty() {
         // A cell whose two runs share one digit needs no step to settle it.
-        let cols = p.shape().cols();
-        let only =
-            grid.whites.iter().zip(&masks).position(|(&i, m)| {
-                m.count_ones() == 1 && a.get(i / cols, i % cols) == Mark::Unmarked
-            });
-        if let Some(k) = only {
-            let digit = masks[k].trailing_zeros() as usize;
-            return Ok(vec![human::only_candidate(
-                "single",
-                literal(p, &grid, k, digit),
-            )]);
-        }
-        return Err(HintError::Rating(RateError::Unrated));
+        return match lone_candidate(p, &grid, &masks, a) {
+            Some(step) => Ok(vec![step]),
+            None => Err(HintError::Rating(RateError::Unrated)),
+        };
     }
     Ok(steps)
 }
