@@ -28,28 +28,40 @@ enum Command {
     Genre(Vec<String>),
     /// List every compiled-in genre and its aliases.
     List {
+        /// Output format. Pretty is the same as text here.
         #[arg(long, value_enum, default_value = "text")]
         format: Format,
     },
     /// Generate unique puzzles with reproducible ratings.
     Generate {
+        /// Genre id or alias, such as sudoku. `pencil-puzzles list` shows them.
         genre: String,
+        /// Grid size as rows x columns, such as 9x9. Omit for the genre's default.
         #[arg(long, conflicts_with = "params")]
         shape: Option<String>,
+        /// Generator parameters, as in a puzzle's `params` line. Replaces --shape.
         #[arg(long)]
         params: Option<String>,
+        /// Level: easy, medium, hard, expert or extreme. Omit for any level.
+        /// Not every genre and size has them all.
         #[arg(long)]
         difficulty: Option<Difficulty>,
+        /// Seed of the first puzzle. The same seed and options give the same puzzle.
         #[arg(long, default_value_t = 0)]
         seed: u64,
+        /// How many puzzles to generate, each with the next seed.
         #[arg(long,default_value_t=1,value_parser=clap::value_parser!(u32).range(1..))]
         count: u32,
+        /// Include the solution.
         #[arg(long)]
         solution: bool,
+        /// Candidates to try for each puzzle before giving up.
         #[arg(long, default_value_t = 10_000)]
         max_attempts: u32,
+        /// Work limit for each puzzle, in basic operations.
         #[arg(long, default_value_t = 100_000_000)]
         budget: u64,
+        /// Output format. Pretty draws puzzles as grids.
         #[arg(long, value_enum, default_value = "text")]
         format: Format,
     },
@@ -61,6 +73,7 @@ enum Command {
     Check {
         #[command(flatten)]
         input: InputArgs,
+        /// Answer file. Omit to check the solution block in the input.
         #[arg(long)]
         answer: Option<PathBuf>,
         /// Treat unmarked cells as the genre's finished default.
@@ -71,6 +84,8 @@ enum Command {
     Hint {
         #[command(flatten)]
         input: InputArgs,
+        /// File with the answer so far. Omit to use the input's solution block, or
+        /// to start from the clues.
         #[arg(long)]
         answer: Option<PathBuf>,
     },
@@ -94,8 +109,10 @@ struct InputArgs {
     /// Read a puzzle ID directly.
     #[arg(long)]
     id: Option<String>,
+    /// Output format. Pretty draws puzzles as grids in solve and rate.
     #[arg(long, value_enum, default_value = "text")]
     format: Format,
+    /// Work limit for each puzzle, in basic operations.
     #[arg(long, default_value_t = 100_000_000)]
     budget: u64,
 }
@@ -449,6 +466,34 @@ fn main() -> ExitCode {
         Err(error) => {
             eprintln!("error: {error:#}");
             ExitCode::FAILURE
+        }
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_argument_has_a_description() {
+        for command in Cli::command().get_subcommands() {
+            for arg in command.get_arguments() {
+                let (command, arg_id) = (command.get_name(), arg.get_id());
+                assert!(arg.get_help().is_some(), "{command}: {arg_id}");
+            }
+        }
+    }
+
+    #[test]
+    fn difficulty_help_lists_every_level() {
+        let cli = Cli::command();
+        let generate = cli.find_subcommand("generate").unwrap();
+        let arg = generate
+            .get_arguments()
+            .find(|arg| arg.get_id() == "difficulty")
+            .unwrap();
+        let help = arg.get_help().unwrap().to_string();
+        for level in Difficulty::ALL {
+            assert!(help.contains(level.as_str()), "{level}");
         }
     }
 }

@@ -18,6 +18,7 @@ ratings **(new ratings)**.
 - Web app: digit first entry, and Fill notes for sudoku, skyscrapers and
   kakuro.
 - Rust: `HintStep` and `human::steps_to_mark`.
+- CLI: `--help` describes every option.
 
 ### Changed
 
