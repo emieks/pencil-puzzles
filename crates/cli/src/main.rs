@@ -109,7 +109,7 @@ struct InputArgs {
     /// Read a puzzle ID directly.
     #[arg(long)]
     id: Option<String>,
-    /// Output format. Pretty draws puzzles as grids.
+    /// Output format. Pretty draws puzzles as grids in solve and rate.
     #[arg(long, value_enum, default_value = "text")]
     format: Format,
     /// Work limit for each puzzle, in basic operations.
