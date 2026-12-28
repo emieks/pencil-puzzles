@@ -279,6 +279,8 @@ fn completions_print_a_bash_script() {
     let script = stdout(&o);
     assert!(!script.is_empty());
     assert!(script.contains("generate"));
+    assert!(script.contains("sudoku"));
+    assert!(script.contains("index-sums"));
 }
 
 #[test]
