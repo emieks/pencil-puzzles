@@ -2,7 +2,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 use anyhow::{Result, anyhow, bail};
-use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
+use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum, builder::PossibleValuesParser};
 use clap_complete::{Shell, generate};
 use pencil_puzzles::{Budget, Difficulty, Input, Rating, Solutions, find, genres, read};
 use std::{
@@ -405,12 +405,19 @@ fn run(cli: Cli, selected: Option<&str>) -> Result<bool> {
             print_all(outputs, args.format)?;
         }
         Command::Completions { shell } => {
-            generate(
-                shell,
-                &mut Cli::command(),
-                "pencil-puzzles",
-                &mut io::stdout(),
-            );
+            let values: Vec<&str> = genres()
+                .iter()
+                .flat_map(|g| {
+                    let m = g.metadata();
+                    std::iter::once(m.id).chain(m.aliases.iter().copied())
+                })
+                .collect();
+            let mut cmd = Cli::command().mut_subcommand("generate", |sub| {
+                sub.mut_arg("genre", |arg| {
+                    arg.value_parser(PossibleValuesParser::new(values))
+                })
+            });
+            generate(shell, &mut cmd, "pencil-puzzles", &mut io::stdout());
         }
     }
     Ok(true)
