@@ -127,6 +127,17 @@ class PackageTests(unittest.TestCase):
         wide = pp.Puzzle.from_id("hitori:1x11:123456789ab")
         self.assertEqual(wide.clues, (tuple(range(1, 12)),))
 
+    def test_nurikabe_clues_and_marks(self):
+        puzzle = pp.Puzzle.from_text("genre: nurikabe\ngrid:\n1.\n..")
+        self.assertIsInstance(puzzle, pp.NurikabePuzzle)
+        self.assertEqual(puzzle.clues, ((1, 0), (0, 0)))
+        self.assertEqual(puzzle.id, "nurikabe:2x2:1,.,.,.")
+        S, U = pp.Mark.SHADED, pp.Mark.UNSHADED
+        self.assertEqual(pp.solve(puzzle).cells, ((U, S), (S, S)))
+        self.assertIsNotNone(pp.hint(puzzle))
+        wrong = pp.Solution("nurikabe", ((U, U), (S, S)))
+        self.assertEqual({v.rule for v in pp.check(puzzle, wrong)}, {1})
+
     def test_aquarium_tanks_clues_and_marks(self):
         puzzle = pp.Puzzle.from_text("genre: aquarium\nrows: 1 2\ncols: 2 1\nregions:\nab\naa")
         self.assertIsInstance(puzzle, pp.AquariumPuzzle)
